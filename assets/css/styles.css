@@ -700,11 +700,13 @@ body.announcement-popup-open {
   /* Position arrow inside the pill */
   .menu-item-has-children>.submenu-toggle {
     position: absolute !important;
-    right: 0.75rem;
+    /* a11y: 24x24 tap target (was 18x18); shifted 3px so the centred
+       14px arrow stays exactly where it was */
+    right: calc(0.75rem - 3px);
     top: 50%;
     transform: translateY(-50%);
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     background: transparent !important;
   }

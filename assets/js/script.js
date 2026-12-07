@@ -9,7 +9,10 @@
 //      or Stripe query params),
 //    - as soon as the visitor shows intent (hover/focus/touch on a
 //      sign-in link, the subscribe form or the search button),
-//    - otherwise when the browser is idle after the page has loaded.
+//    - when the URL hash changes to #/portal... or #/search.
+//  They are NOT loaded for visitors who never use them (the floating Portal
+//  button is off in Ghost settings, so nothing else needs Portal). Loading
+//  them at idle time was still counted as Total Blocking Time by PageSpeed.
 // =====================================================================
 (function () {
   var tpl = document.getElementById('gh-deferred-apps');
@@ -32,7 +35,6 @@
   }
   function loadPortal() { activate('script[data-ghost]'); }
   function loadSearch(cb) { activate('script[data-sodo-search]', cb); }
-  function loadAll() { loadPortal(); loadSearch(); }
 
   // 1. URL needs an app right away
   var hash = location.hash, qs = location.search;
@@ -71,7 +73,7 @@
   });
 
   // 3. Intent: start downloading before the click lands
-  var INTENT = '[data-portal], form[data-members-form], [data-ghost-search], a[href^="#/portal"]';
+  var INTENT = '[data-portal], form[data-members-form], [data-ghost-search], a[href*="#/portal"]';
   function onIntent(e) {
     var t = e.target && e.target.closest && e.target.closest(INTENT);
     if (!t) return;
@@ -109,12 +111,12 @@
     }
   });
 
-  // 5. Everyone else: load quietly once the page is done
-  function whenIdle() {
-    (window.requestIdleCallback || function (cb) { setTimeout(cb, 2000); })(loadAll, { timeout: 4000 });
-  }
-  if (document.readyState === 'complete') whenIdle();
-  else window.addEventListener('load', whenIdle);
+  // 5. Any other way the hash gets set (links to /#/portal/... from menus or
+  //    post content, history navigation): the app opens itself from the hash.
+  window.addEventListener('hashchange', function () {
+    if (location.hash.indexOf('#/portal') === 0) loadPortal();
+    else if (/^#\/search\/?$/.test(location.hash)) loadSearch();
+  });
 })();
 
 // INDEX PAGE JS
@@ -122,11 +124,14 @@
 (function () {
   var btn = document.getElementById('adminResponsesBtn');
   if (!btn) return;
-  // PERF: this admin-session check is only needed for a hidden button inside
-  // the "Get started" modal, so run it when the browser is idle instead of
-  // competing with page assets during load.
-  var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 1500); };
-  idle(function () {
+  // PERF / best practice: this admin-session check is only needed for a hidden
+  // button inside the "Get started" modal. For normal visitors it returns 403,
+  // which shows up as a console error in PageSpeed — so only run it the first
+  // time someone opens the modal.
+  var checked = false;
+  document.addEventListener('click', function (e) {
+    if (checked || !(e.target.closest && e.target.closest('.js-get-started'))) return;
+    checked = true;
   fetch('/ghost/api/admin/users/me/', {
     method: 'GET',
     credentials: 'include',
