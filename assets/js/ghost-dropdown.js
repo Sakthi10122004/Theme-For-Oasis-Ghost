@@ -218,16 +218,22 @@ document.documentElement.classList.add("js-ready");
                     return true;
                 }
 
-                // Parent item with children (e.g. "Resources"): toggle its
-                // dropdown instead of navigating (desktop + mobile). Its own
-                // page is only a placeholder; the real pages are the sub-items.
+                // Parent item with children (e.g. "Resources"): the link opens
+                // its own page like any other item. The dropdown is opened by
+                // hover (desktop) or the chevron button (mobile).
+                // Exception: large touch screens without hover (e.g. iPad in
+                // landscape, desktop layout) — first tap opens the dropdown,
+                // second tap opens the page.
                 if ($(this).parent().hasClass('menu-item-has-children')) {
-                    e.preventDefault();
                     const $parent = $(this).parent();
-                    const open = !$parent.hasClass('open');
-                    closeAllSubmenus($parent);
-                    setSubmenu($parent, open);
-                    return false;
+                    const desktopNoHover = window.matchMedia('(min-width: 1151px) and (hover: none)').matches;
+                    if (desktopNoHover && !$parent.hasClass('open')) {
+                        e.preventDefault();
+                        closeAllSubmenus($parent);
+                        setSubmenu($parent, true);
+                        return false;
+                    }
+                    return true;
                 }
 
                 if ($(e.target).closest('svg').length > 0) {
