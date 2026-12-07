@@ -41,10 +41,11 @@
     // are NEVER hidden, eliminating the blank-screen flash on navigation.
     document.documentElement.classList.add('js-ready', 'header-ready');
   </script>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  {{!-- PERF: jQuery is deferred (was render-blocking). Deferred scripts run in
+  document order, so jQuery is still ready before ghost-dropdown.js. --}}
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js" defer></script>
   <script src="{{asset "js/script.js"}}" defer></script>
   <script src="{{asset "js/ghost-dropdown.js"}}" defer></script>
-  <script src="{{asset "js/forms.js"}}" defer></script>
   {{!--
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /> --}}
@@ -56,21 +57,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> --}}
   {{!--
   <link rel="preload" href="{{asset " fonts/Inter.woff2"}}" as="font" type="font/woff2" crossorigin> --}}
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{asset "css/styles.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/index.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/about.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/author.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/tag.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/post.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/page.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/error.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/network.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/blog.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/events.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/forms.css"}}" />
-  <link rel="stylesheet" href="{{asset "css/responses.css"}}" />
-  {{ghost_head}}
+  {{!-- PERF (LCP): page-specific preloads (e.g. the homepage hero image) --}}
+  {{{block "preload"}}}
+  {{!-- PERF: connect to Google Fonts early and load the font CSS without
+  blocking first paint (fonts already use display=swap). --}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  </noscript>
+  {{!-- PERF: the 13 stylesheets in assets/css/ are concatenated (same order,
+  so the cascade is identical) into one minified file: 1 request instead of 13.
+  After editing anything in assets/css/, run: npm run build --}}
+  <link rel="stylesheet" href="{{asset "built/oasis.min.css"}}" />
+  {{!-- PERF: Portal (~2.5 MB) and Search are left out of the live head and
+  loaded on demand by assets/js/script.js. The <template> keeps Ghost's exact,
+  version-correct tags inert (nothing inside a <template> downloads or runs). --}}
+  {{!-- PERF (LCP): the homepage has no editor cards, so Ghost's render-blocking
+  cards.min.css (46 KB) is skipped there. Posts and pages still get it. --}}
+  {{#is "home"}}
+  {{ghost_head exclude="portal,search,card_assets"}}
+  {{else}}
+  {{ghost_head exclude="portal,search"}}
+  {{/is}}
+  <template id="gh-deferred-apps">{{ghost_head exclude="metadata,schema,social_data,announcement,admin_toolbar,card_assets,comment_counts,cta_styles"}}</template>
+  {{{block "scripts"}}}
 </head>
 
 <body class="{{body_class}}">

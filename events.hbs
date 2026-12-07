@@ -25,7 +25,7 @@
     <div id="all-events" style="display:none;">
       {{#get "posts" filter="tag:event" limit="100"}}
       {{#foreach posts}}
-      <article class="event-row" data-title="{{title}}" data-url="{{url}}" data-image="{{img_url feature_image}}"
+      <article class="event-row" data-title="{{title}}" data-url="{{url}}" data-image="{{img_url feature_image size="m"}}"
         data-raw="{{excerpt}}">
       </article>
       {{/foreach}}
@@ -75,7 +75,7 @@
 
         card.innerHTML = `
       <div class="event-poster">
-        <img src="${image}" alt="${title}">
+        <img src="${image}" alt="${title}" loading="lazy" decoding="async">
       </div>
 
       <div class="event-info">

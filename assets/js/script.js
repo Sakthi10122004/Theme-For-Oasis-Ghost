@@ -1,8 +1,132 @@
+// =====================================================================
+//  ON-DEMAND GHOST APPS (Portal + Search)
+//  PERF: Ghost's Portal script is ~2.5 MB (~550 KB gzipped) and Search is
+//  ~130 KB. Ghost normally loads both on every page as `defer` scripts,
+//  which also holds back DOMContentLoaded (menu, buttons) until they have
+//  downloaded. default.hbs now renders Ghost's exact tags inside an inert
+//  <template id="gh-deferred-apps">; they are activated here:
+//    - immediately, if the URL needs them (#/portal, #/search, magic-link
+//      or Stripe query params),
+//    - as soon as the visitor shows intent (hover/focus/touch on a
+//      sign-in link, the subscribe form or the search button),
+//    - otherwise when the browser is idle after the page has loaded.
+// =====================================================================
+(function () {
+  var tpl = document.getElementById('gh-deferred-apps');
+  if (!tpl || !tpl.content) return;
+
+  var started = {}, loaded = {};
+  function activate(selector, onload) {
+    if (started[selector]) { if (onload) onload(); return; }
+    var src = tpl.content.querySelector(selector);
+    if (!src) return;
+    started[selector] = true;
+    var s = document.createElement('script');
+    for (var i = 0; i < src.attributes.length; i++) {
+      s.setAttribute(src.attributes[i].name, src.attributes[i].value);
+    }
+    s.async = true;
+    s.addEventListener('load', function () { loaded[selector] = true; });
+    if (onload) s.addEventListener('load', onload);
+    document.head.appendChild(s);
+  }
+  function loadPortal() { activate('script[data-ghost]'); }
+  function loadSearch(cb) { activate('script[data-sodo-search]', cb); }
+  function loadAll() { loadPortal(); loadSearch(); }
+
+  // 1. URL needs an app right away
+  var hash = location.hash, qs = location.search;
+  if (hash.indexOf('#/portal') === 0 || /[?&](action|success|token|stripe|uuid|key|giftRedemption)=/.test(qs)) loadPortal();
+  if (/^#\/search\/?$/.test(hash)) loadSearch();
+
+  // 2. Subscribe forms: hold an early submit until Portal has attached its
+  //    handler (Portal binds with form.addEventListener('submit', ...)).
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-members-form]'), function (form) {
+    var bound = false, pending = false;
+    var native = form.addEventListener;
+    form.addEventListener = function (type) {
+      native.apply(form, arguments);
+      if (type === 'submit' && !bound) {
+        bound = true;
+        if (pending) { pending = false; setTimeout(function () { form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }, 0); }
+      }
+    };
+    native.call(form, 'submit', function (e) {
+      if (bound) return;
+      e.preventDefault();          // never fall back to a native GET reload
+      e.stopImmediatePropagation();
+      if (pending) return;
+      pending = true;
+      form.classList.add('loading'); // same visual state Portal uses
+      loadPortal();
+      setTimeout(function () {     // Portal never arrived (offline / blocked CDN)
+        if (bound || !pending) return;
+        pending = false;
+        form.classList.remove('loading');
+        form.classList.add('error');
+        var err = form.querySelector('[data-members-error]');
+        if (err) err.textContent = 'Could not reach the server. Please check your connection and try again.';
+      }, 15000);
+    });
+  });
+
+  // 3. Intent: start downloading before the click lands
+  var INTENT = '[data-portal], form[data-members-form], [data-ghost-search], a[href^="#/portal"]';
+  function onIntent(e) {
+    var t = e.target && e.target.closest && e.target.closest(INTENT);
+    if (!t) return;
+    if (t.matches('[data-ghost-search]')) loadSearch(); else loadPortal();
+  }
+  ['pointerover', 'focusin', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, onIntent, { capture: true, passive: true });
+  });
+
+  // 4. Clicks that land before the app has loaded
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('[data-ghost-search], [data-portal], a[href^="#/portal"]');
+    if (!t) return;
+    if (t.matches('[data-ghost-search]')) {
+      if (loaded['script[data-sodo-search]']) return; // Search handles its own clicks once loaded
+      e.preventDefault();
+      location.hash = '#/search'; // Search opens itself from this hash on start-up
+      loadSearch();
+    } else if (!loaded['script[data-ghost]']) {
+      var href = t.getAttribute('href') || '';
+      if (href.indexOf('#/portal') !== 0) {
+        e.preventDefault();
+        location.hash = '#/portal/' + (t.getAttribute('data-portal') || 'signup');
+      } // else: the link itself sets the #/portal hash, which Portal reads on start-up
+      loadPortal();
+    }
+  }, true);
+
+  // Ctrl/Cmd + K before Search has loaded
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'k' && (e.metaKey || e.ctrlKey) && !loaded['script[data-sodo-search]']) {
+      e.preventDefault();
+      location.hash = '#/search';
+      loadSearch();
+    }
+  });
+
+  // 5. Everyone else: load quietly once the page is done
+  function whenIdle() {
+    (window.requestIdleCallback || function (cb) { setTimeout(cb, 2000); })(loadAll, { timeout: 4000 });
+  }
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle);
+})();
+
 // INDEX PAGE JS
 
 (function () {
   var btn = document.getElementById('adminResponsesBtn');
   if (!btn) return;
+  // PERF: this admin-session check is only needed for a hidden button inside
+  // the "Get started" modal, so run it when the browser is idle instead of
+  // competing with page assets during load.
+  var idle = window.requestIdleCallback || function (cb) { setTimeout(cb, 1500); };
+  idle(function () {
   fetch('/ghost/api/admin/users/me/', {
     method: 'GET',
     credentials: 'include',
@@ -10,6 +134,7 @@
   }).then(function (r) {
     if (r.status === 200) btn.style.display = 'inline-flex';
   }).catch(function () { /* not an admin, button stays hidden */ });
+  });
 })();
 
 // Critical JavaScript (loads immediately)
@@ -92,35 +217,31 @@
     var existing = document.querySelector('.gh-announcement-bar');
     if (existing) { showPopup(existing); }
 
-    // Watch for Ghost to inject it dynamically
-    new MutationObserver(function (mutations) {
+    // Watch for Ghost to inject it dynamically.
+    // PERF: the observer is disconnected as soon as the bar is found, or a few
+    // seconds after page load (it used to watch every DOM change forever).
+    var barObserver = new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
         var added = mutations[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
           var node = added[j];
           if (node.nodeType === 1) {
             if (node.classList && node.classList.contains('gh-announcement-bar')) {
-              showPopup(node); return;
+              barObserver.disconnect(); showPopup(node); return;
             }
             var inner = node.querySelector && node.querySelector('.gh-announcement-bar');
-            if (inner) { showPopup(inner); return; }
+            if (inner) { barObserver.disconnect(); showPopup(inner); return; }
           }
         }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  })();
-
-  // Load deferred CSS
-  var deferred = document.querySelector('link[rel="preload"][as="style"]');
-  if (deferred) {
-    deferred.onload = function () {
-      this.rel = 'stylesheet';
-    };
-    // Fallback for browsers that don't support onload
-    if (deferred.sheet || deferred.href) {
-      deferred.rel = 'stylesheet';
+    });
+    if (!existing) {
+      barObserver.observe(document.documentElement, { childList: true, subtree: true });
+      var stopWatching = function () { setTimeout(function () { barObserver.disconnect(); }, 8000); };
+      if (document.readyState === 'complete') stopWatching();
+      else window.addEventListener('load', stopWatching);
     }
-  }
+  })();
 
   // Lazy load images with Intersection Observer
   if ('IntersectionObserver' in window) {
@@ -230,14 +351,17 @@
   })();
 })();
 
-// Deferred JavaScript (loads after page is interactive)
-window.addEventListener('load', function () {
+// UI wiring.
+// PERF: this used to run on window 'load', which waits for EVERY image on the
+// page — so "Get started", the newsletter button and copy-link did nothing
+// until all images finished downloading. script.js is loaded with `defer`, so
+// the DOM is already parsed here and it can run immediately.
+(function () {
   // Newsletter form handling
   const form = document.querySelector('[data-members-form="subscribe"]');
+  const button = form && form.querySelector("button[type='submit']");
 
-  if (form) {
-    const button = form.querySelector("button[type='submit']");
-    if (!button) return;
+  if (form && button) {
 
     const defaultText = button.textContent;
     const defaultBg = button.style.backgroundColor || "black";
@@ -359,7 +483,7 @@ window.addEventListener('load', function () {
   //      JS FOR SPECIALISATION FIELD
   // ================================ 
 
-  document.addEventListener("DOMContentLoaded", function () {
+  (function () {
     document.querySelectorAll(".verified-info").forEach(function (box) {
       const raw = (box.dataset.raw || "").trim();
       const match = raw.match(/Specialisation:\s*(.+)/i);
@@ -370,7 +494,7 @@ window.addEventListener('load', function () {
         target.innerText = "Specialisation: " + value;
       }
     });
-  });
+  })();
 
 
 
@@ -430,4 +554,4 @@ window.addEventListener('load', function () {
     });
   });
 
-});
+})();

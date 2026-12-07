@@ -24,7 +24,7 @@
     <header class="tag-hero">
 
       {{#if feature_image}}
-      <div class="tag-hero-cover" style="background-image:url({{img_url feature_image size=" xl"}});"></div>
+      <div class="tag-hero-cover" style="background-image:url({{img_url feature_image size="xl"}});"></div>
       {{/if}}
 
       <div class="tag-hero-inner">
@@ -77,7 +77,7 @@
 
                 {{#if feature_image}}
                 <div class="tag-post-media">
-                  <img src="{{img_url feature_image size=" m"}}" alt="{{title}}">
+                  <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy" decoding="async">
                 </div>
                 {{/if}}
 

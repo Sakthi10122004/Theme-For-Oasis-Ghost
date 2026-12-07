@@ -18,7 +18,9 @@ document.documentElement.classList.add("js-ready");
 
     document.querySelectorAll('.nebula-nav-horizontal li').forEach(hideRawNode);
 
-    new MutationObserver((mutations) => {
+    // PERF: kept in a variable so it can be disconnected once the menu is
+    // built (it used to watch every DOM change on the page forever).
+    const rawNodeObserver = new MutationObserver((mutations) => {
         mutations.forEach((m) => {
             m.addedNodes.forEach((n) => {
                 if (n.nodeType === 1) {
@@ -27,7 +29,8 @@ document.documentElement.classList.add("js-ready");
                 }
             });
         });
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    });
+    rawNodeObserver.observe(document.documentElement, { childList: true, subtree: true });
 
     function multiLevel(targetElement = "ul li", mLhasSubmenu = "mL-has-submenu", mLsubmenu = "mL-submenu") {
         let mLparentDetecttext = "[-]";
@@ -365,28 +368,25 @@ document.documentElement.classList.add("js-ready");
     }
 
     function initGhostDropdown() {
-        const checkNavReady = setInterval(function () {
-            const $nav = $('.nebula-nav-horizontal ul li');
-            if ($nav.length > 3 && $nav.first().text().trim()) {
-                clearInterval(checkNavReady);
+        // PERF: the navigation is server-rendered, so it is complete by the time
+        // this deferred script runs. This used to poll with setInterval(..., 0)
+        // (~250 checks/second) and never stopped if the menu had 3 items or
+        // fewer (leaving the mobile menu dead). Initialise once, immediately.
+        ghost_dropdown({
+            targetElement: ".nebula-nav-horizontal ul li",
+            hasChildrenClasses: "menu-item-has-children",
+            hasChildDetectText: "[has_child]",
+            submenuUlClasses: "ghost-submenu",
+            subitemDetectText: "[subitem]",
+            subitemLiClasses: "subitem",
+            multi_level: true,
+            mega_menu: false
+        });
 
-                ghost_dropdown({
-                    targetElement: ".nebula-nav-horizontal ul li",
-                    hasChildrenClasses: "menu-item-has-children",
-                    hasChildDetectText: "[has_child]",
-                    submenuUlClasses: "ghost-submenu",
-                    subitemDetectText: "[subitem]",
-                    subitemLiClasses: "subitem",
-                    multi_level: true,
-                    mega_menu: false
-                });
-
-                const body = document.body;
-                const nav = document.querySelector(".nebula-nav-horizontal");
-                if (nav) nav.classList.add("nav-ready");
-                body.classList.add("header-ready");
-            }
-        }, 0);
+        const nav = document.querySelector(".nebula-nav-horizontal");
+        if (nav) nav.classList.add("nav-ready");
+        document.body.classList.add("header-ready");
+        rawNodeObserver.disconnect();
     }
 
     $(document).ready(function () {

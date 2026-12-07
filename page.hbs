@@ -4,8 +4,7 @@
   <!-- FEATURE IMAGE -->
   {{#if feature_image}}
   <figure class="page-feature-image gh-canvas">
-    <img src="{{img_url feature_image}}" srcset="{{img_url feature_image size=" s"}} 300w, {{img_url feature_image
-      size="m" }} 600w" sizes="(max-width: 768px) 100vw, 92vw" loading="lazy" decoding="async"
+    <img src="{{img_url feature_image}}" srcset="{{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 750w, {{img_url feature_image size="l"}} 1200w" sizes="(max-width: 768px) 100vw, 92vw" loading="lazy" decoding="async"
       alt="{{feature_image_alt}}" />
   </figure>
   {{/if}}
@@ -30,9 +29,19 @@
 
   {{/post}}
 
-  <!-- Load PDF.js from CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  {{!-- PERF: pdf.js (~320 KB) used to load render-blocking on every page.
+  It is now fetched only when the page actually contains a PDF file card. --}}
   <script>
+    function loadPdfJs(cb) {
+      if (typeof pdfjsLib !== 'undefined') return cb();
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.async = true;
+      s.onload = cb;
+      s.onerror = cb; // generatePDFPreviews() handles the missing library
+      document.head.appendChild(s);
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
       const fileCards = document.querySelectorAll(".kg-file-card a");
 
@@ -42,8 +51,11 @@
         link.setAttribute("rel", "noopener noreferrer");
       });
 
-      // Generate PDF previews if PDF.js is available
-      generatePDFPreviews();
+      // Generate PDF previews only if there is at least one PDF
+      var hasPdf = Array.prototype.some.call(fileCards, function (a) {
+        return a.href.toLowerCase().endsWith('.pdf');
+      });
+      if (hasPdf) loadPdfJs(generatePDFPreviews);
     });
 
     // Function to generate PDF previews
