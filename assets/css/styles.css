@@ -966,7 +966,9 @@ body.announcement-popup-open {
    MOBILE MENU CONTENT STYLES
    ====================================================== */
 @media (max-width: 1150px) {
-  .nebula-nav-horizontal ul {
+  /* :not(.ghost-submenu) — this used to force the dropdown list open too,
+     so the mobile dropdown could never collapse */
+  .nebula-nav-horizontal ul:not(.ghost-submenu) {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -1146,11 +1148,6 @@ body.announcement-popup-open {
   .nebula-nav-horizontal .mobile-extra-items .join-cta:active {
     transform: scale(0.97);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  }
-
-  /* Remove dropdown arrow on mobile */
-  .submenu-toggle {
-    display: none !important;
   }
 
 }
@@ -1683,5 +1680,157 @@ body.menu-open::after {
     top: calc(var(--announcement-bar-height) + var(--header-height));
     border-top-left-radius: 0;
     border-top-right-radius: 0;
+  }
+}
+
+/* =====================================================================
+   NAV DROPDOWN (rebuilt)
+   Desktop: opens on hover, keyboard focus or click; one rotating chevron;
+            a hover "bridge" so the pointer can reach the panel.
+   Mobile:  accordion — collapsed by default, tap the row or chevron to
+            open; sub-items grouped under their parent.
+   ===================================================================== */
+
+/* ---------- Desktop (1151px +) ---------- */
+@media (min-width: 1151px) {
+  .nebula-nav-horizontal .menu-item-has-children > a {
+    cursor: pointer;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu {
+    top: calc(100% + 10px);
+    margin-top: 0;
+    min-width: 230px;
+    padding: 0.5rem;
+    gap: 2px;
+    background: #fff;
+    border: 1px solid var(--color-border-light);
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  }
+
+  /* invisible bridge across the 10px gap so hover isn't lost */
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 12px;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children:hover > ul.ghost-submenu,
+  /* keyboard focus only (:focus-visible) — a mouse click must not pin it open */
+  .nebula-nav-horizontal .menu-item-has-children:has(:focus-visible) > ul.ghost-submenu,
+  .nebula-nav-horizontal .menu-item-has-children.open > ul.ghost-submenu {
+    display: flex !important;
+    animation: navDropIn 0.18s ease-out;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children:hover > .submenu-toggle svg,
+  .nebula-nav-horizontal .menu-item-has-children:has(:focus-visible) > .submenu-toggle svg,
+  .nebula-nav-horizontal .menu-item-has-children.open > .submenu-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .nebula-nav-horizontal .ghost-submenu li {
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu a {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  @keyframes navDropIn {
+    from { opacity: 0; transform: translate(-50%, -4px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+/* ---------- Mobile / tablet menu (up to 1150px) ---------- */
+@media (max-width: 1150px) {
+  /* breathing room so highlighted pills don't touch the panel edges */
+  .nebula-nav-horizontal ul.nav {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .nebula-nav-horizontal ul.nav > li {
+    border-bottom: none;
+  }
+
+  .nebula-nav-horizontal ul.nav > li + li {
+    margin-top: 2px;
+  }
+
+  .nebula-nav-horizontal ul.nav > li > a {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  /* parent row: room for the chevron, whole row toggles (see ghost-dropdown.js) */
+  .nebula-nav-horizontal .menu-item-has-children > a {
+    padding-right: 3.25rem;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > a {
+    color: var(--color-accent-1);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > .submenu-toggle {
+    display: flex !important;
+    position: absolute;
+    top: 0.4rem;
+    right: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    transform: none;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--color-text-secondary);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > .submenu-toggle {
+    transform: none; /* only the icon rotates (base rule) — avoids a 360° double turn */
+    color: var(--color-accent-1);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > .submenu-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* collapsed by default */
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu {
+    display: none !important;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 6px 1.25rem;
+    padding: 0.2rem 0 0.2rem 0.6rem;
+    border-left: 2px solid rgba(253, 99, 90, 0.35) !important; /* beats older border:none !important */
+    border-radius: 0 !important; /* straight accent line (base submenu has a card radius) */
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > ul.ghost-submenu {
+    display: flex !important;
+    animation: nebulaSubmenuFadeIn 0.25s ease-out;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu li {
+    border-bottom: none;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu a {
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
   }
 }

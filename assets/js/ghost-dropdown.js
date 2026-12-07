@@ -125,6 +125,18 @@ document.documentElement.classList.add("js-ready");
         });
     }
 
+    // Open/close one dropdown and keep aria-expanded in sync.
+    function setSubmenu($li, open) {
+        $li.toggleClass('open', open);
+        $li.children('a, .submenu-toggle').attr('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeAllSubmenus($except) {
+        $('.nebula-nav-horizontal .menu-item-has-children.open').each(function () {
+            if (!$except || this !== $except[0]) setSubmenu($(this), false);
+        });
+    }
+
     function initMobileMenu() {
         const $hamburger = $('.hamburger');
         const $mobileNav = $('.nebula-nav-horizontal');
@@ -206,12 +218,16 @@ document.documentElement.classList.add("js-ready");
                     return true;
                 }
 
-                // Parent item with children on mobile: open submenu, then navigate
-                if ($(window).width() <= 1150 && $(this).parent().hasClass('menu-item-has-children')) {
+                // Parent item with children (e.g. "Resources"): toggle its
+                // dropdown instead of navigating (desktop + mobile). Its own
+                // page is only a placeholder; the real pages are the sub-items.
+                if ($(this).parent().hasClass('menu-item-has-children')) {
+                    e.preventDefault();
                     const $parent = $(this).parent();
-                    $parent.siblings('.menu-item-has-children.open').removeClass('open');
-                    $parent.addClass('open');
-                    return true;
+                    const open = !$parent.hasClass('open');
+                    closeAllSubmenus($parent);
+                    setSubmenu($parent, open);
+                    return false;
                 }
 
                 if ($(e.target).closest('svg').length > 0) {
@@ -243,31 +259,38 @@ document.documentElement.classList.add("js-ready");
             e.preventDefault();
             e.stopPropagation();
             var $parent = $(this).parent();
+            var open = !$parent.hasClass('open');
 
-            // Close any other open siblings (accordion behavior)
-            $parent.siblings('.menu-item-has-children.open').removeClass('open');
-
-            $parent.toggleClass('open');
+            // Close any other open dropdowns (accordion behaviour)
+            closeAllSubmenus($parent);
+            setSubmenu($parent, open);
         });
+
+        // DESKTOP: a dropdown opened by click closes again when the pointer leaves
+        // (hover itself is handled in CSS). Not on touch-only screens.
+        $(document).off('mouseleave.desktopSubmenu')
+            .on('mouseleave.desktopSubmenu', '.nebula-nav-horizontal .menu-item-has-children', function () {
+                if (window.matchMedia('(min-width: 1151px) and (hover: hover)').matches) {
+                    setSubmenu($(this), false);
+                }
+            });
 
         // ✅ DESKTOP: Close submenus when clicking outside
         $(document).on('click.desktopSubmenu', function (e) {
             if (!$(e.target).closest('.menu-item-has-children').length) {
-                $('.menu-item-has-children.open').removeClass('open');
+                closeAllSubmenus();
             }
         });
 
         // ✅ ESC to close desktop submenus
         $(document).on('keydown.desktopSubmenu', function (e) {
             if (e.key === 'Escape') {
-                $('.menu-item-has-children.open').removeClass('open');
+                closeAllSubmenus();
             }
         });
         // Auto open parent if a child is active
         if ($(window).width() <= 1150) {
-            $('.nebula-nav-horizontal li.nav-current')
-                .closest('.menu-item-has-children')
-                .addClass('open');
+            setSubmenu($('.nebula-nav-horizontal li.nav-current').closest('.menu-item-has-children'), true);
         }
     }
 
@@ -324,8 +347,9 @@ document.documentElement.classList.add("js-ready");
         // ✅ NEW: ADD TOGGLE BUTTON FOR MOBILE
         if ($('.nebula-nav-horizontal').length) {
             $(`.${hasChildrenClasses}`).each(function () {
+                $(this).children('a').attr({ 'aria-haspopup': 'true', 'aria-expanded': 'false' });
                 if (!$(this).find('.submenu-toggle').length) {
-                    $(this).append('<button class="submenu-toggle" aria-label="Toggle Submenu"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>');
+                    $(this).append('<button class="submenu-toggle" aria-label="Toggle Submenu" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>');
                 }
             });
         }
