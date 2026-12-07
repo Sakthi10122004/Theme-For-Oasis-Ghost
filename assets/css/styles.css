@@ -84,12 +84,31 @@
      ============================================== */
   --nav-transition-out: all 0.1s ease-out;
   --page-load-cover: rgba(249, 250, 242, 0.98);
+
+  /* ======================
+     BLOG & POST THEME MAPPING
+     ====================== */
+  --blog-primary: var(--color-primary);
+  --blog-secondary: var(--color-accent-1);
+  --blog-bg-card: var(--color-surface);
+  --blog-border-color: var(--color-border-light);
+  --blog-shadow-color: var(--shadow-light);
+  --blog-bg-placeholder: var(--color-button-lighter);
+  --blog-text-dark: var(--color-primary);
+
+  /* Alias for legacy/typo compatibility */
+  --color-page-background: var(--color-page-bg);
+
+  /* Dynamic Offsets */
+  --announcement-bar-height: 0px;
 }
 
 /* ======================================================
    GLOBAL RESET
    ====================================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -111,18 +130,47 @@ html {
 /* ======================================================
    GLOBAL TYPOGRAPHY
    ====================================================== */
-html, body, button, input, textarea, select, a, p, span, div, ul, li, h1, h2, h3, h4, h5, h6 {
+html,
+body,
+button,
+input,
+textarea,
+select,
+a,
+p,
+span,
+div,
+ul,
+li,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--gh-font-body) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ======================================================
-   CRITICAL: HARD BLOCK RAW SUBITEMS
+   CRITICAL: STABLE HEADER ENTRANCE
+   Hides header internal components until JS restructuring is complete
+   to avoid visible layout shifts and flickering.
    ====================================================== */
-.nebula-nav-horizontal li:has(a[href*="subitem"]),
-.nebula-nav-horizontal li:has(a[href*="has_child"]) {
-  display: none !important;
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Remove hard-blocking of individual li as the parent now handles it */
+.nebula-nav-horizontal:not(.nav-ready) ul li {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Unblock items ONLY when they are safely inside a submenu */
@@ -145,12 +193,28 @@ body.menu-open {
   overflow: hidden;
 }
 
+/* Block interaction with page content while menu is open.
+   NO filter:blur — it forces GPU layer recompositing which glitches on mobile. */
+@media (max-width: 1150px) {
+
+  body.menu-open .cosmic-flow,
+  body.menu-open .stack-footer {
+    pointer-events: none;
+  }
+}
+
 /* ======================================================
    TYPOGRAPHY UTILITIES
    ====================================================== */
-.subtitle, .section-title, .card-title, .oasis-subtitle, .oasis-card h3, 
-.benefit-content strong, .join-steps.redesigned-steps li::before, 
-.testimonial-subheading, strong {
+.subtitle,
+.section-title,
+.card-title,
+.oasis-subtitle,
+.oasis-card h3,
+.benefit-content strong,
+.join-steps.redesigned-steps li::before,
+.testimonial-subheading,
+strong {
   font-family: var(--gh-font-heading);
   font-weight: 600;
 }
@@ -177,11 +241,212 @@ button {
 }
 
 /* ==============================================
+   GHOST NATIVE ANNOUNCEMENT BAR — HIDDEN
+   The bar is intercepted by JS and displayed
+   as a popup modal instead.
+   ============================================== */
+.gh-announcement-bar {
+  display: none !important;
+}
+
+/* ==============================================
+   ANNOUNCEMENT POPUP MODAL
+   ============================================== */
+.announcement-popup-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9000;
+}
+
+.announcement-popup-backdrop.active {
+  display: block;
+  animation: announceFadeIn 0.3s ease forwards;
+}
+
+.announcement-popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(92vw, 460px);
+  z-index: 9100;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.28),
+    0 4px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(235, 233, 222, 0.8);
+  overflow: hidden;
+}
+
+.announcement-popup.active {
+  display: block;
+  animation: announceSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes announceFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes announceSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ── Header band ── */
+.announcement-popup-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.25rem;
+  padding: 1.375rem 3rem 1.25rem;
+  background: linear-gradient(135deg, #1c1c1c 0%, #2e2e2e 100%);
+}
+
+.announcement-popup-from {
+  display: contents;
+}
+
+.announcement-popup-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.15rem;
+}
+
+.announcement-popup-site {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+  font-family: var(--gh-font-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* ── Close button ── */
+.announcement-popup-close {
+  position: absolute;
+  top: 0.875rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: background var(--anim-fast), color var(--anim-fast), border-color var(--anim-fast);
+}
+
+.announcement-popup-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Divider ── */
+.announcement-popup-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-stroke) 20%, var(--color-stroke) 80%, transparent);
+  margin: 0;
+}
+
+/* ── Message body ── */
+.announcement-popup-body {
+  padding: 1.375rem 1.5rem 0.75rem;
+  font-size: 0.975rem;
+  line-height: 1.7;
+  color: var(--color-text-primary);
+}
+
+.announcement-popup-body a {
+  color: var(--color-accent-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.announcement-popup-body a:hover {
+  color: var(--color-primary);
+}
+
+/* ── Dismiss button ── */
+.announcement-popup-footer {
+  padding: 0.75rem 1.5rem 1.375rem;
+}
+
+.announcement-popup-dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border-radius: 3rem;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: var(--gh-font-heading);
+  letter-spacing: 0.01em;
+  border: none;
+  cursor: pointer;
+  transition: transform var(--anim-fast), box-shadow var(--anim-fast), background var(--anim-fast);
+}
+
+.announcement-popup-dismiss:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(28, 28, 28, 0.3);
+  background: #2e2e2e;
+}
+
+.announcement-popup-dismiss:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* ── Scroll lock ── */
+body.announcement-popup-open {
+  overflow: hidden;
+}
+
+
+/* ==============================================
    HEADER CONTAINER & LAYOUT
    ============================================== */
 .nebula-header {
   position: fixed;
-  top: 1rem;
+  top: calc(var(--announcement-bar-height) + 1rem);
   left: 50%;
   transform: translateX(-50%);
   width: 95%;
@@ -195,7 +460,7 @@ button {
   border-radius: 3.125rem;
   padding: 0.875rem 1.875rem;
   box-shadow: 0 8px 25px var(--shadow-dark);
-  z-index: 1000;
+  z-index: 3000;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   will-change: transform;
   isolation: isolate;
@@ -238,10 +503,63 @@ button {
   display: flex;
   justify-content: center;
   min-height: 22px;
-  opacity: 1;
-  transform: none;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Desktop only: Hide until JS restructured the menu */
+@media (min-width: 1151px) {
+  .nebula-nav-horizontal {
+    opacity: 1 !important;
+    visibility: visible !important;
+    flex: 1 1 0%;
+    /* Reserve space to stabilize the "bar" */
+  }
+
+  /* Items enter seamlessly when ready */
+  .nebula-nav-horizontal.nav-ready ul li {
+    visibility: visible;
+    opacity: 1;
+    animation: nebulaItemEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  /* Staggered entrance */
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(2) {
+    animation-delay: 0.10s;
+  }
+
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(3) {
+    animation-delay: 0.15s;
+  }
+
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(4) {
+    animation-delay: 0.20s;
+  }
+
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(5) {
+    animation-delay: 0.25s;
+  }
+
+  .nebula-nav-horizontal.nav-ready ul li:nth-child(6) {
+    animation-delay: 0.30s;
+  }
+}
+
+@keyframes nebulaItemEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .nebula-nav-horizontal ul {
@@ -270,11 +588,32 @@ button {
   white-space: nowrap;
 }
 
-.nebula-nav-horizontal a:hover,
-.nebula-nav-horizontal .nav-current a {
+/* Hover only */
+.nebula-nav-horizontal a:hover {
   color: var(--color-accent-1);
   background: var(--color-accent-2-light);
 }
+
+
+/* =========================================
+   UNIVERSAL ACTIVE NAV STATE (Desktop + Mobile)
+   ========================================= */
+
+/* Highlight current page link */
+.nebula-nav-horizontal li.nav-current>a {
+  color: var(--color-accent-1);
+  background: var(--color-accent-2-light);
+  border-radius: var(--radius-button);
+  /* match hover */
+  font-weight: 700;
+}
+
+/* Submenu active item */
+.nebula-nav-horizontal li ul li.nav-current>a {
+  color: var(--color-accent-1);
+  background: var(--color-accent-2-light);
+}
+
 
 /* Submenu Base Styles */
 .nebula-nav-horizontal li ul {
@@ -327,6 +666,11 @@ button {
   transform: rotate(180deg);
 }
 
+/* Hide the legacy inline SVG arrow on all screens — toggle button replaces it */
+.menu-item-has-children>svg {
+  display: none !important;
+}
+
 /* ======================================================
    ALLOW SUBMENU LINKS TO NAVIGATE
    ====================================================== */
@@ -335,22 +679,82 @@ button {
 }
 
 /* ======================================================
-   CRITICAL FIX: Desktop hover ONLY when nav is NOT active
+   DESKTOP: Click-to-open submenus (via .open class)
    ====================================================== */
 @media (min-width: 1151px) {
-  .nebula-nav-horizontal:not(.active) li:hover > ul {
-    display: flex;
+
+  /* Keep li normal */
+  .nebula-nav-horizontal .menu-item-has-children {
+    position: relative;
+  }
+
+  /* Make anchor wrap text cleanly */
+  .nebula-nav-horizontal .menu-item-has-children>a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1.75rem 0.5rem 1rem;
+    /* extra right space */
+  }
+
+  /* Position arrow inside the pill */
+  .menu-item-has-children>.submenu-toggle {
+    position: absolute !important;
+    /* a11y: 24x24 tap target (was 18x18); shifted 3px so the centred
+       14px arrow stays exactly where it was */
+    right: calc(0.75rem - 3px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent !important;
+  }
+
+  .menu-item-has-children>.submenu-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
+
+  /* Submenu dropdown is absolutely positioned below the li */
+  .nebula-nav-horizontal .menu-item-has-children>ul {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 10px;
+    min-width: 220px;
+    z-index: 1000;
+  }
+
+  /* Click-based open via JS-toggled .open class */
+  .nebula-nav-horizontal .menu-item-has-children.open>ul,
+  .nebula-nav-horizontal .menu-item-has-children.open:hover>ul {
+    display: flex !important;
   }
 
   .nebula-nav-horizontal li ul a {
-    border-radius: 0;
-    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-button);
+    /* make pill */
+    padding: 0.65rem 1.25rem;
     font-size: 0.95rem;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
-  /* Hide submenu toggle on desktop - hover works */
-  .submenu-toggle {
-    display: none;
+  /* Add spacing so pill does not touch container edges */
+  .nebula-nav-horizontal li ul li {
+    padding: 0.25rem 0.5rem;
+  }
+
+  /* Add spacing so rounded edges are visible */
+  .nebula-nav-horizontal li ul li {
+    padding: 0 0.5rem;
+  }
+
+  /* Hide the legacy inline SVG arrow (appended by ghost-dropdown.js) */
+  .menu-item-has-children>svg {
+    display: none !important;
   }
 }
 
@@ -426,7 +830,7 @@ button {
   background: none;
   cursor: pointer;
   padding: 0;
-  z-index: 1001;
+  z-index: 3100;
   margin-left: 0.5rem;
   flex-shrink: 0;
 }
@@ -452,114 +856,119 @@ button {
   transform: rotate(-45deg) translate(6px, -6px);
 }
 
-/* ==============================================
-   MOBILE / TABLET DEFAULT STATE (CLOSED)
-   ============================================== */
+/* ==========================================
+   CLEAN SLIDE-IN MOBILE NAV - UPDATED
+   Now matches header alignment exactly
+   ========================================== */
 @media (max-width: 1150px) {
+
   .nebula-nav-horizontal {
     position: fixed;
-    top: calc(var(--header-height) + 0.5rem);
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 100%;
-    height: calc(100dvh - var(--header-height));
-    background: rgba(250, 250, 250, 0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    overflow-y: auto;
-    z-index: 999;
-    flex-direction: column;
-    padding: 1rem 1.5rem 6rem;
-    border-top: 1px solid var(--color-border-light);
+    max-width: 87.5rem;
 
-    /* CLOSED STATE */
-    display: none;
-  }
+    top: calc(var(--announcement-bar-height) + var(--header-height) + 1rem);
+    max-height: calc(100dvh - var(--announcement-bar-height) - var(--header-height) - 3rem);
 
-  /* OPEN STATE */
-  .nebula-nav-horizontal.active {
+    background: var(--color-page-bg);
+    border-radius: 1.25rem;
+    border: 1px solid var(--color-border-light);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    /* No transition on close — instant disappear prevents navigation glitch */
+    transition: none;
+
     display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow-y: auto;
+    z-index: 2000;
   }
 
-  /* Hide desktop header actions */
+  .nebula-nav-horizontal.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    /* Fade in only when opening */
+    transition: opacity 0.25s ease;
+  }
+
+  body.menu-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    /* Simple dark tint — no backdrop-filter blur (GPU-intensive, delays nav handoff on mobile) */
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1500;
+    animation: backdropFadeIn 0.25s ease forwards;
+  }
+
+  @keyframes backdropFadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  /* Hide desktop header actions on mobile */
   .header-right-items {
     display: none;
   }
 
-  /* Show hamburger */
+  /* Show hamburger on mobile */
   .hamburger {
     display: flex;
   }
 
-  /* Submenus default closed */
-  .nebula-nav-horizontal li ul {
-    display: none;
+  /* Uniform header style across all mobile/tablet breakpoints */
+  .nebula-header {
+    border-radius: 1.5rem;
+    padding: 0.75rem 1.25rem;
   }
 
-  /* Submenus open ONLY when .open exists */
-  .nebula-nav-horizontal .menu-item-has-children.open > ul {
-    display: block;
-  }
-
-  /* Show submenu toggle on mobile */
-  .submenu-toggle {
-    display: flex;
+  /* Eliminate iOS 300ms tap delay on all nav links */
+  .nebula-nav-horizontal a,
+  .nebula-nav-horizontal button {
+    touch-action: manipulation;
   }
 }
 
 /* ======================================================
-   TABLET / MOBILE INTERACTION LOCK - HARD DISABLE HOVER
-   ====================================================== */
-@media (max-width: 1150px) {
-  /* HARD KILL hover on mobile/tablet (no exceptions) */
-  .nebula-nav-horizontal li:hover > ul {
-    display: none !important;
-  }
-
-  /* Prevent mouse from affecting submenu visibility */
-  .nebula-nav-horizontal li {
-    pointer-events: auto;
-  }
-
-  .nebula-nav-horizontal li ul {
-    pointer-events: auto;
-  }
-}
-
-/* ======================================================
-   DESKTOP NAVIGATION (1151px and above)
+   DESKTOP RESPONSIVE VISIBILITY (1151px and above)
    ====================================================== */
 @media (min-width: 1151px) {
-  .nebula-nav-horizontal {
-    display: flex;
-    opacity: 1;
-    transform: none;
-    position: static;
-    height: auto;
-    background: transparent;
-    backdrop-filter: none;
-    padding: 0;
-    border-top: none;
-    overflow: visible;
-  }
 
-  .nebula-nav-horizontal ul {
-    flex-direction: row;
-  }
-
+  /* Show desktop header actions */
   .header-right-items {
     display: flex;
   }
 
+  /* Hide hamburger on desktop */
   .hamburger {
     display: none;
   }
 }
 
 /* ======================================================
-   MOBILE MENU SPECIFIC STYLES
+   MOBILE MENU CONTENT STYLES
    ====================================================== */
 @media (max-width: 1150px) {
-  .nebula-nav-horizontal.active ul {
+  /* :not(.ghost-submenu) — this used to force the dropdown list open too,
+     so the mobile dropdown could never collapse */
+  .nebula-nav-horizontal ul:not(.ghost-submenu) {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -567,145 +976,185 @@ button {
     width: 100%;
   }
 
-  .nebula-nav-horizontal.active ul li {
+  /* Only add top spacing to the very first item, so it sits flush like others  */
+  .nebula-nav-horizontal>ul>li:first-child {
+    padding-top: 0.25rem;
+  }
+
+  .nebula-nav-horizontal ul li {
     width: 100%;
     border-bottom: 1px solid var(--color-border-light);
     margin: 0;
     position: relative;
   }
 
-  /* ✅ FIXED: Removed !important from background */
-  .nebula-nav-horizontal.active ul li a {
+  .nebula-nav-horizontal ul li:last-child {
+    border-bottom: none;
+  }
+
+  .nebula-nav-horizontal ul li a {
     width: 100%;
-    padding: 1.1rem 3rem 1.1rem 0;
-    font-size: 1.15rem;
+    padding: 0.7rem 1.2rem;
+    font-size: 1rem;
     text-align: left;
-    border-radius: 0;
+    border-radius: var(--radius-button);
+    /* make pill */
     background-color: transparent;
     display: flex;
-    justify-content: flex-start;
     align-items: center;
   }
 
+
   /* Submenus */
-  .nebula-nav-horizontal.active li ul,
-  .nebula-nav-horizontal.active ul.ghost-submenu {
+  .nebula-nav-horizontal li ul,
+  .nebula-nav-horizontal ul.ghost-submenu {
     position: relative;
     top: 0;
     box-shadow: none;
     border: none;
     background: transparent;
-    padding: 0 0 0.5rem 0;
+    padding: 0;
+    display: none;
+    overflow: hidden;
+    width: 100%;
   }
 
-  .nebula-nav-horizontal.active li ul li {
+  .nebula-nav-horizontal .menu-item-has-children.open>ul {
+    display: block !important;
+    animation: nebulaSubmenuFadeIn 0.3s ease-out forwards;
+  }
+
+  /* Remove the rule that made "open" look like "active" */
+  /* .menu-item-has-children.open > a { ... }  [REMOVED] */
+
+  .submenu-toggle {
+    display: flex !important;
+    /* Force visible on mobile */
+    top: 0.85rem;
+    right: 0.5rem;
+    color: var(--color-text-secondary);
+    z-index: 5;
+    background: var(--color-accent-2-light) !important;
+    border-radius: 50% !important;
+  }
+
+  .menu-item-has-children.open .submenu-toggle {
+    color: var(--color-accent-1);
+    transform: rotate(180deg);
+  }
+
+  @keyframes nebulaSubmenuFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nebula-nav-horizontal li ul li {
     border-bottom: none;
   }
 
-  .nebula-nav-horizontal.active li ul a {
-    padding: 0.75rem 0 0.75rem 1.5rem;
-    font-size: 1rem;
-    color: var(--color-text-secondary);
+  /* Mobile submenu links — uniform with parent items */
+  .nebula-nav-horizontal li ul a {
+    padding: 0.7rem 1.2rem 0.7rem 2.2rem;
+    font-size: 0.97rem;
     font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent;
+    border-radius: var(--radius-button);
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
-  /* ✅ CRITICAL FIX: Submenu hover states - KEEP THIS */
-  .nebula-nav-horizontal.active li ul a:hover,
-  .nebula-nav-horizontal.active li ul a:focus-visible {
+  .nebula-nav-horizontal li ul a:hover,
+  .nebula-nav-horizontal li ul a:focus-visible {
     background: var(--color-accent-2-light);
     color: var(--color-accent-1);
   }
 
-  /* Mobile Extra Items (Search & Join) */
-  .nebula-nav-horizontal.active .mobile-extra-items {
-    display: flex;
-    flex-direction: column;
-    margin-top: 2rem;
-    gap: 1rem;
-    padding-top: 1.5rem;
-    border-top: 2px solid var(--color-border-light);
-    width: 100%;
+  /* Clean mobile submenu container */
+  .nebula-nav-horizontal .menu-item-has-children>ul {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-top: 0.4rem;
   }
 
-  .nebula-nav-horizontal.active .mobile-extra-items .gh-search-icon {
+  /* Subtle divider between parent and children */
+  .menu-item-has-children.open>ul {
+    margin-top: 0.3rem;
+  }
+
+  /* Mobile Extra Items (Search & Join) */
+  .nebula-nav-horizontal .mobile-extra-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+    padding-left: 1.2rem;
+    padding-right: 1.2rem;
+    /* Safari overflow fix: padding on child, not parent */
+    margin-top: 0;
+    border-top: 1px solid var(--color-border-light);
     width: 100%;
-    height: auto;
-    padding: 0.8rem;
+    /* full-width so border goes edge-to-edge */
+  }
+
+  .nebula-nav-horizontal .mobile-extra-items .gh-search-icon {
+    width: 100%;
+    height: 54px;
+    padding: 0 1.5rem;
     border-radius: var(--radius-button);
     border: 1px solid var(--color-border-light);
     font-size: 1.1rem;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 12px;
     color: var(--color-text-primary);
-  }
-  
-  .gh-search-icon span {
-    font-family: var(--gh-font-body);
-    font-weight: 600;
+    background: var(--color-surface);
+    transition: transform 0.2s ease, border-color 0.2s ease;
   }
 
-  .nebula-nav-horizontal.active .mobile-extra-items .profile-icon,
-  .nebula-nav-horizontal.active .mobile-extra-items .join-cta {
+  .nebula-nav-horizontal .mobile-extra-items .gh-search-icon:active {
+    transform: scale(0.98);
+    border-color: var(--color-accent-1);
+  }
+
+  .nebula-nav-horizontal .mobile-extra-items .profile-icon,
+  .nebula-nav-horizontal .mobile-extra-items .join-cta {
     width: 100%;
-    text-align: center;
-    padding: 1rem 1.5rem;
-    display: block;
-    color: var(--color-text-light);
-  }
-}
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0;
+    color: var(--color-white) !important;
+    background: var(--color-button) !important;
+    border-radius: var(--radius-button);
 
-/* ======================================================
-   TOUCH DEVICE OPTIMIZATION
-   ====================================================== */
-@media (hover: none) {
-  .nebula-nav-horizontal li:hover > ul {
-    display: none !important;
-  }
-}
-
-/* ======================================================
-   MOBILE & TABLET: ALWAYS-OPEN SUBMENUS
-   ====================================================== */
-@media (max-width: 1150px) {
-  /* Kill hover completely */
-  .nebula-nav-horizontal li:hover > ul {
-    display: none !important;
-  }
-
-  /* Hide arrows on mobile/tablet */
-  .submenu-toggle,
-  .menu-item-has-children > svg {
-    display: none !important;
-  }
-
-  /* Force submenus open */
-  .nebula-nav-horizontal .menu-item-has-children > ul {
-    display: block !important;
+    /* Reset desktop block/static overrides */
     position: relative;
-    box-shadow: none;
-    border: none;
-    background: transparent;
+    transform: none;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
   }
+
+  /* Premium Hover/Active state for Mobile */
+  .nebula-nav-horizontal .mobile-extra-items .join-cta:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
 }
 
 /* ======================================================
-   MOBILE & TABLET: SUBMENUS MUST STAY OPEN (NO HOVER CLOSE)
+   DESKTOP: Submenu item hover highlight
    ====================================================== */
-@media (max-width: 1150px) {
-  /* Even if li is hovered, keep submenu open */
-  .nebula-nav-horizontal.active
-  .menu-item-has-children:hover > ul,
-  .nebula-nav-horizontal.active
-  .menu-item-has-children > ul {
-    display: block !important;
-  }
-}
-
-/* ======================================================
-   SUBMENU HOVER / ACTIVE STYLES (ALL DEVICES)
-   ====================================================== */
-
-/* Desktop */
 @media (min-width: 1151px) {
   .nebula-nav-horizontal li ul a:hover {
     background: var(--color-accent-2-light);
@@ -717,87 +1166,201 @@ button {
    MOBILE (768px and below) - Additional tweaks
    ====================================================== */
 @media (max-width: 768px) {
+
+  /* Override --header-height so every calc() below uses the real 60px mobile value */
+  :root {
+    --header-height: 60px;
+  }
+
   .nebula-header {
-    border-radius: 1rem;
-    padding: 0.75rem 1rem;
-    min-height: 60px;
-    top: 0.5rem;
+    height: var(--header-height);
+    top: calc(var(--announcement-bar-height) + 0.5rem);
   }
 
   .logo img {
     height: 2.2rem;
   }
 
+  /* nav top and max-height now correctly derived from --header-height: 60px */
+  .nebula-nav-horizontal {
+    top: calc(var(--announcement-bar-height) + var(--header-height) + 0.5rem);
+    max-height: calc(100dvh - var(--announcement-bar-height) - var(--header-height) - 0.5rem);
+    padding-bottom: 2rem;
+  }
+
   .nebula-nav-horizontal.active {
-    padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+    padding-bottom: 2rem;
   }
 
   .submenu-toggle {
     top: 1rem;
   }
+
+  /* Fix gap: align content start exactly with header bottom — each page's own section padding provides breathing room */
+  .cosmic-flow {
+    padding-top: calc(var(--announcement-bar-height) + var(--header-height) + 0.5rem);
+  }
 }
 
-/* Small Mobile Tweak (iPhone SE size) */
 @media (max-width: 400px) {
   .logo span {
     font-size: 1.2rem;
   }
+
   .nebula-header {
     padding: 0.75rem;
   }
 }
 
 .gs-modal {
-  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.65);
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
   z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+    background-color 0.4s ease,
+    backdrop-filter 0.4s ease;
+}
+
+.gs-modal.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .gs-modal-content {
-  background: #fff;
-  max-width: 420px;
-  margin: 12vh auto;
-  padding: 32px;
-  border-radius: 12px;
+  background: var(--color-white);
+  width: 90%;
+  max-width: 440px;
+  padding: 2.5rem;
+  border-radius: 1.5rem;
   text-align: center;
   position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gs-modal.active .gs-modal-content {
+  transform: scale(1) translateY(0);
 }
 
 .gs-modal-content h2 {
-  margin-bottom: 24px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
 .gs-option {
-  display: block;
-  padding: 14px;
-  margin: 12px 0;
-  border-radius: 8px;
-  background: #f3f3f3;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  border-radius: 0.875rem;
+  background: #f8f8f8;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 1rem;
   text-decoration: none;
+  border: 1px solid #eeeeee;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .gs-option:hover {
-  background: #000;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-white);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  border-color: var(--color-primary);
+}
+
+/* Admin-only option inside Get Started popup */
+.gs-option--admin {
+  background: #1c1c1c;
+  color: #fbe86b;
+  border-color: #1c1c1c;
+  font-size: 0.88rem;
+  padding: 0.75rem 1rem;
+  margin-top: 1.25rem;
+  border-top: 1px dashed #ddd;
+  border-radius: 0.875rem;
+  position: relative;
+}
+
+.gs-option--admin::before {
+  content: 'Admin';
+  position: absolute;
+  top: -0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  padding: 0 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.gs-option--admin:hover {
+  background: #2c2c2c;
+  color: #fbe86b;
+  border-color: #2c2c2c;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.25);
 }
 
 .gs-close {
   position: absolute;
-  top: 12px;
-  right: 16px;
-  font-size: 26px;
-  background: none;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0;
   border: none;
+  color: var(--color-text-secondary);
+  background: #f0f0f0 !important;
+  border-radius: 50% !important;
   cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.gs-close:hover {
+  background: #e0e0e0 !important;
+  color: var(--color-primary);
+  transform: rotate(90deg);
+}
+
+/* Modal Open Body Lock */
+body.modal-open {
+  overflow: hidden;
 }
 
 /* ==============================================
    BUTTON STYLES
    ============================================== */
-.hero-cta, .event-btn {
+.hero-cta,
+.event-btn {
   background: var(--color-button);
   color: var(--color-text-light);
   padding: 1rem 2.5rem;
@@ -809,7 +1372,8 @@ button {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hero-cta:hover, .event-btn:hover {
+.hero-cta:hover,
+.event-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(28, 28, 28, 0.25);
 }
@@ -845,7 +1409,7 @@ button {
    MAIN CONTENT & UTILITIES
    ============================================== */
 .cosmic-flow {
-  padding-top: 7rem;
+  padding-top: calc(7.5rem + var(--announcement-bar-height));
   min-height: 100vh;
 }
 
@@ -907,10 +1471,10 @@ button {
   width: 100%;
   margin: 0;
 }
+
 /* ==============================================
    FOOTER STYLES – FULLY RESPONSIVE
    ============================================== */
-
 .stack-footer {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border-light);
@@ -927,7 +1491,46 @@ button {
   gap: 1.5rem;
 }
 
-/* --- COLUMN 1: SOCIALS --- */
+/* Secondary Navigation (text links from Ghost Admin) */
+.footer-nav-secondary {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.footer-nav-secondary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-nav-secondary li a {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-nav-secondary li a:hover {
+  color: var(--color-accent-1);
+}
+
+/* Social media SVG icons in footer */
+.footer-nav-secondary li a svg.icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.footer-nav-secondary li a:hover svg.icon {
+  transform: translateY(-2px);
+}
+
 .footer-brand-social {
   display: flex;
   justify-content: flex-start;
@@ -950,9 +1553,10 @@ button {
 }
 
 .footer-social a svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
+  width: 22px;
+  /* Slightly larger for better visibility */
+  height: 22px;
+  display: block;
 }
 
 .footer-social a:hover {
@@ -961,7 +1565,6 @@ button {
   transform: translateY(-2px);
 }
 
-/* --- COLUMN 2: COPYRIGHT --- */
 .footer-copy {
   text-align: center;
   font-size: 0.95rem;
@@ -970,7 +1573,6 @@ button {
   white-space: nowrap;
 }
 
-/* --- COLUMN 3: EMAIL --- */
 .footer-mail {
   justify-self: end;
   font-size: 0.95rem;
@@ -984,22 +1586,23 @@ button {
   color: var(--color-accent-1);
 }
 
-/* ==============================================
-   TABLET FIX (<= 1024px)
-   ============================================== */
 @media (max-width: 1024px) {
   .footer-inner {
     grid-template-columns: 1fr;
     text-align: center;
   }
 
-  .footer-brand-social,
+  .footer-nav-secondary,
   .footer-copy,
   .footer-mail {
     justify-self: center;
   }
 
-  .footer-brand-social {
+  .footer-nav-secondary {
+    justify-content: center;
+  }
+
+  .footer-nav-secondary ul {
     justify-content: center;
   }
 
@@ -1008,9 +1611,6 @@ button {
   }
 }
 
-/* ==============================================
-   MOBILE FIX (<= 600px)
-   ============================================== */
 @media (max-width: 600px) {
   .stack-footer {
     padding: 2.5rem 1.25rem;
@@ -1035,7 +1635,6 @@ button {
   }
 }
 
-
 /* ==============================================
    PAGE UTILS & TRANSITIONS
    ============================================== */
@@ -1049,40 +1648,189 @@ body {
   position: relative;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background: var(--page-load-cover);
-  z-index: 9999;
-  opacity: 1;
-  transition: opacity 0.08s cubic-bezier(0.4, 0, 1, 1);
-}
+/* body::before page-load cover removed — the inline critical CSS opacity:0
+   on .nebula-header and .cosmic-flow already prevents FOUC without any flash. */
 
-body.loaded::before,
-body *::before {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* ==============================================
-   FINAL FIX: Remove page-load overlay from render tree
-   ============================================== */
-body.loaded::before {
-  display: none !important;
-}
-
-body::after {
+body:not(.menu-open)::after {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: calc(var(--header-height) + 1.5rem);
+  height: calc(var(--header-height) + var(--announcement-bar-height));
   background: var(--color-page-bg);
-  z-index: 999;
+  z-index: 998;
   pointer-events: none;
+}
+
+body.menu-open::after {
+  display: none !important;
+}
+
+@media (max-width: 1150px) {
+  body.menu-open .nebula-header {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    /* Suppress downward shadow bleed into the seam */
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+
+  body.menu-open .nebula-nav-horizontal {
+    /* Move flush to header bottom — remove the 1rem floating gap */
+    top: calc(var(--announcement-bar-height) + var(--header-height));
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* =====================================================================
+   NAV DROPDOWN (rebuilt)
+   Desktop: opens on hover, keyboard focus or click; one rotating chevron;
+            a hover "bridge" so the pointer can reach the panel.
+   Mobile:  accordion — collapsed by default, tap the row or chevron to
+            open; sub-items grouped under their parent.
+   ===================================================================== */
+
+/* ---------- Desktop (1151px +) ---------- */
+@media (min-width: 1151px) {
+  .nebula-nav-horizontal .menu-item-has-children > a {
+    cursor: pointer;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu {
+    top: calc(100% + 10px);
+    margin-top: 0;
+    min-width: 230px;
+    padding: 0.5rem;
+    gap: 2px;
+    background: #fff;
+    border: 1px solid var(--color-border-light);
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  }
+
+  /* invisible bridge across the 10px gap so hover isn't lost */
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 12px;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children:hover > ul.ghost-submenu,
+  /* keyboard focus only (:focus-visible) — a mouse click must not pin it open */
+  .nebula-nav-horizontal .menu-item-has-children:has(:focus-visible) > ul.ghost-submenu,
+  .nebula-nav-horizontal .menu-item-has-children.open > ul.ghost-submenu {
+    display: flex !important;
+    animation: navDropIn 0.18s ease-out;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children:hover > .submenu-toggle svg,
+  .nebula-nav-horizontal .menu-item-has-children:has(:focus-visible) > .submenu-toggle svg,
+  .nebula-nav-horizontal .menu-item-has-children.open > .submenu-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .nebula-nav-horizontal .ghost-submenu li {
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu a {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  @keyframes navDropIn {
+    from { opacity: 0; transform: translate(-50%, -4px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+/* ---------- Mobile / tablet menu (up to 1150px) ---------- */
+@media (max-width: 1150px) {
+  /* breathing room so highlighted pills don't touch the panel edges */
+  .nebula-nav-horizontal ul.nav {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .nebula-nav-horizontal ul.nav > li {
+    border-bottom: none;
+  }
+
+  .nebula-nav-horizontal ul.nav > li + li {
+    margin-top: 2px;
+  }
+
+  .nebula-nav-horizontal ul.nav > li > a {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  /* parent row: room for the chevron, whole row toggles (see ghost-dropdown.js) */
+  .nebula-nav-horizontal .menu-item-has-children > a {
+    padding-right: 3.25rem;
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > a {
+    color: var(--color-accent-1);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > .submenu-toggle {
+    display: flex !important;
+    position: absolute;
+    top: 0.4rem;
+    right: 0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    transform: none;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--color-text-secondary);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > .submenu-toggle {
+    transform: none; /* only the icon rotates (base rule) — avoids a 360° double turn */
+    color: var(--color-accent-1);
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children > .submenu-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* collapsed by default */
+  .nebula-nav-horizontal .menu-item-has-children > ul.ghost-submenu {
+    display: none !important;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 6px 1.25rem;
+    padding: 0.2rem 0 0.2rem 0.6rem;
+    border-left: 2px solid rgba(253, 99, 90, 0.35) !important; /* beats older border:none !important */
+    border-radius: 0 !important; /* straight accent line (base submenu has a card radius) */
+  }
+
+  .nebula-nav-horizontal .menu-item-has-children.open > ul.ghost-submenu {
+    display: flex !important;
+    animation: nebulaSubmenuFadeIn 0.25s ease-out;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu li {
+    border-bottom: none;
+  }
+
+  .nebula-nav-horizontal .ghost-submenu a {
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
 }

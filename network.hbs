@@ -1,13 +1,30 @@
 {{!< default}} <script>
   document.addEventListener("DOMContentLoaded", function () {
   document.title = "Oasis Network";
+
+  // Slider Logic
+  const sliders = document.querySelectorAll("[data-slider]");
+  sliders.forEach((slider) => {
+  const track = slider.querySelector("[data-slider-track]");
+  const slides = Array.from(track.querySelectorAll("[data-slider-slide]"));
+  let currentIndex = 0;
+
+  function updateSlider() {
+  currentIndex = (currentIndex + 1) % slides.length;
+  const offset = currentIndex * -100;
+  track.style.transform = `translateX(${offset}%)`;
+  }
+
+  // Auto-slide every 5 seconds
+  setInterval(updateSlider, 5000);
+  });
   });
   </script>
   <main class="oasis-community">
     <section class="hero">
       <div class="hero-container">
 
-        <h1 class="heros-title">
+        <h1 class="hero-title">
           Join the <span class="hero-highlight">OASIS</span> Network
         </h1>
 
@@ -19,8 +36,9 @@
       </div>
 
       <div class="hero-image-wrapper">
-        <img src="{{asset 'images/community_group.webp'}}" alt="OASIS Community" {{!-- width="900" height="800"
-          loading="eager" decoding="async" --}} class="hero-image" />
+        <img
+          src="{{#if @custom.network_hero_image}}{{img_url @custom.network_hero_image size="l"}}{{else}}{{asset 'images/community_group.webp'}}{{/if}}"
+          alt="OASIS Community" class="hero-image" loading="eager" />
       </div>
     </section>
     <section class="who-section">
@@ -112,12 +130,17 @@
             <h3 class="testimonial-heading">NPOs</h3>
             <div class="testimonial-slider" data-slider>
               <div class="testimonial-track" data-slider-track>
-                {{#get "posts" filter="tag:npo-says" order="published_at desc" limit="5"}}
+                {{#get "posts" filter="tag:npo-says" order="published_at desc" limit="99"}}
                 {{#foreach posts}}
                 <div class="testimonial-item" data-slider-slide>
                   <blockquote>
-                    <p>"{{#if custom_excerpt}}{{custom_excerpt}}{{else}}{{excerpt words="5"}}{{/if}}"</p>
-                    <cite>{{title}}</cite>
+                    <a href="{{url}}" class="testimonial-link">
+                      <p>"{{#if custom_excerpt}}{{custom_excerpt}}{{else}}{{excerpt words="5"}}{{/if}}"</p>
+                      <div class="testimonial-meta">
+                        <cite>{{title}}</cite>
+                        <span class="read-story-link">Read full story →</span>
+                      </div>
+                    </a>
                   </blockquote>
                 </div>
                 {{/foreach}}
@@ -130,12 +153,17 @@
             <h3 class="testimonial-heading">Tech Experts</h3>
             <div class="testimonial-slider" data-slider>
               <div class="testimonial-track" data-slider-track>
-                {{#get "posts" filter="tag:tech-experts-says" order="published_at desc" limit="5"}}
+                {{#get "posts" filter="tag:tech-experts-says" order="published_at desc" limit="99"}}
                 {{#foreach posts}}
                 <div class="testimonial-item" data-slider-slide>
                   <blockquote>
-                    <p>"{{#if custom_excerpt}}{{custom_excerpt}}{{else}}{{excerpt words="5"}}{{/if}}"</p>
-                    <cite>{{title}}</cite>
+                    <a href="{{url}}" class="testimonial-link">
+                      <p>"{{#if custom_excerpt}}{{custom_excerpt}}{{else}}{{excerpt words="5"}}{{/if}}"</p>
+                      <div class="testimonial-meta">
+                        <cite>{{title}}</cite>
+                        <span class="read-story-link">Read full story →</span>
+                      </div>
+                    </a>
                   </blockquote>
                 </div>
                 {{/foreach}}
@@ -148,42 +176,38 @@
       </div>
     </section>
 
+    {{#get "posts" filter="tag:npo" limit="6" include="feature_image"}}
+    {{#if posts.length}}
     <section class="partners-section">
-      {{#get "posts" filter="tag:npo" limit="6" include="feature_image"}}
-      {{#if posts.length}}
-      <section class="partners-section">
-        <div class="container">
+      <div class="container">
 
-          <h2 class="section-title">Our NPO Partners</h2>
+        <h2 class="section-title">Our NPO Partners</h2>
 
-          <div class="partners-marquee">
-            <div class="partners-track">
+        <div class="partners-marquee">
+          <div class="partners-track">
 
-              {{#foreach posts}}
-              <div class="partner-item" title="{{title}}">
-                {{#if feature_image}}
-                <img src="{{img_url feature_image size=" s"}}" srcset="
-                        {{img_url feature_image size=" xs"}} 200w, {{img_url feature_image size="s" }} 300w, {{img_url
-                  feature_image size="m" }} 600w "
-                    sizes=" (max-width: 768px) 120px, 160px" alt="{{title}}" loading="lazy"
-                  onerror="this.onerror=null;this.src='{{asset " images/partner-placeholder.svg"}}';" />
-                {{else}}
-                <span>{{title}}</span>
-                {{/if}}
-              </div>
-              {{/foreach}}
-
+            {{#foreach posts}}
+            <div class="partner-item" title="{{title}}">
+              {{#if feature_image}}
+              <img src="{{img_url feature_image size="s"}}" srcset="
+                        {{img_url feature_image size="xs"}} 160w, {{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 750w "
+                  sizes=" (max-width: 768px) 120px, 160px" alt="{{title}}" loading="lazy"
+                onerror="this.onerror=null;this.src='{{asset " images/partner-placeholder.svg"}}';" />
+              {{else}}
+              <span>{{title}}</span>
+              {{/if}}
             </div>
+            {{/foreach}}
+
           </div>
-
-          <a href="/tag/npo" class="partners-cta">See All Partners</a>
-
         </div>
-      </section>
-      {{/if}}
-      {{/get}}
 
+        <a href="/tag/npo" class="partners-cta">See All Partners</a>
+
+      </div>
     </section>
+    {{/if}}
+    {{/get}}
 
     <section class="final-cta">
       <div class="container">

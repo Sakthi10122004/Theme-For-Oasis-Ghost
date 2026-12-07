@@ -1,18 +1,30 @@
 routes:
   /about/:
     template: about
-  /community/:
-    template: community
+  /network/:
+    template: network
   /blog/:
     template: blog
   /events/:
     template: events
+  /freelancers-form/:
+    template: freelancers-form
+  /non-profits-form/:
+    template: non-profits-form
+  /tech-vendor-form/:
+    template: tech-vendor-form
+  /responses/:
+    template: responses
 collections:
   /:
     permalink: /{slug}/
     template: index
+    # PERF: the homepage (index.hbs) never lists the collection's posts; it uses
+    # its own {{#get}} blocks. Without this, Ghost loads posts_per_page (100) full
+    # posts on every homepage request, which slows the server response (TTFB).
+    # Tag/author pages keep posts_per_page. Post URLs are unaffected.
+    limit: 1
 
 taxonomies:
   tag: /tag/{slug}/
   author: /author/{slug}/
-

@@ -1,83 +1,37 @@
-{{!< default}} <style>
-    /* Critical CSS - Inline for faster loading */
-    /* Only essential above-the-fold styles here */
-    .hero-orbit {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.9rem;
-    align-items: center;
-    padding: 2rem;
-    min-height: 80vh;
-    background: #f9faf2;
-    max-width: 1900px;
-    margin: 0 auto;
-    position: relative;
-    }
-
-    .hero-title {
-    text-align: -webkit-left;
-    font-size: clamp(1.5rem, 4vw, 4rem);
-    line-height: 1.1;
-    margin-bottom: 1.5rem;
-    font-weight: 550;
-    color: #1c1c1c;
-    }
-
-    .orbit-visual {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    max-width: 800px;
-    position: relative;
-    }
-
-    .floating-img {
-    width: 100%;
-    height: auto;
-    max-width: 2000px;
-    max-height: 600px;
-    object-fit: cover;
-    border-radius: 28px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Lazy loading base */
-    .lazy-load {
-    opacity: 0;
-    }
-
-    .lazy-loaded {
-    opacity: 1;
-    }
-    </style>
-    <link rel="preload" href="{{asset 'css/index.css'}}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="{{asset 'css/index.css'}}">
-    </noscript>
-
-    <div class="preload-critical">
-        {{#if @site.cover_image}}
-        <link rel="preload" as="image" href="{{@site.cover_image}}" fetchpriority="high">
-        {{/if}}
-        <link rel="preload" as="image" href="{{asset 'images/bridge.webp'}}">
-        <link rel="preload" as="image" href="{{asset 'images/build.webp'}}">
-        <link rel="preload" as="image" href="{{asset 'images/belong.webp'}}">
-    </div>
+{{!< default}}
+    {{!-- PERF: index.css is already part of built/oasis.min.css (loaded in default.hbs);
+    the duplicate preload that used to be here downloaded it a second time. --}}
+    {{!-- PERF (LCP): the hero image is the Largest Contentful Paint element.
+    Its preload goes into <head> (block "preload" in default.hbs) so the download
+    starts alongside the CSS instead of after it, and it is served as a
+    right-sized WebP for each screen. --}}
+    {{#contentFor "preload"}}
+    {{#if @site.cover_image}}
+    <link rel="preload" as="image" fetchpriority="high"
+        href="{{img_url @site.cover_image size="l" format="webp"}}"
+        imagesrcset="{{img_url @site.cover_image size="s" format="webp"}} 400w, {{img_url @site.cover_image size="m" format="webp"}} 750w, {{img_url @site.cover_image size="l" format="webp"}} 1200w, {{img_url @site.cover_image size="xl" format="webp"}} 2000w"
+        imagesizes="(max-width: 640px) 100vw, (max-width: 900px) 600px, 50vw">
+    {{/if}}
+    {{/contentFor}}
 
     <div class="hero-orbit">
         <div class="orbit-content">
             <h1 class="hero-title">
-                <span class="line">The open-source</span>
-                <span>collective </span>
-                <span class="line">fueling <span class="glow">social impact.</span></span>
+                <span class="line">{{@custom.hero_line_1}}</span>
+                <span class="line">{{@custom.hero_line_2}}</span>
+                <span class="line">{{@custom.hero_line_3}} <span
+                        class="glow">{{@custom.hero_title_highlight}}</span></span>
             </h1>
             <p class="hero-desc">{{@site.description}}</p>
-            <a href="/community" class="hero-cta">Start your journey</a>
+            <a href="{{@custom.hero_cta_link}}" class="hero-cta">{{@custom.hero_cta_text}}</a>
         </div>
         <div class="orbit-visual">
             {{#if @site.cover_image}}
-            <img src="{{@site.cover_image}}" alt="Open source impact visual" class="floating-img" loading="eager"
-                fetchpriority="high" width="800" height="600" decoding="async">
+            <img src="{{img_url @site.cover_image size="l" format="webp"}}"
+                srcset="{{img_url @site.cover_image size="s" format="webp"}} 400w, {{img_url @site.cover_image size="m" format="webp"}} 750w, {{img_url @site.cover_image size="l" format="webp"}} 1200w, {{img_url @site.cover_image size="xl" format="webp"}} 2000w"
+                sizes="(max-width: 640px) 100vw, (max-width: 900px) 600px, 50vw"
+                alt="Open source impact visual" class="floating-img" loading="eager"
+                fetchpriority="high" width="800" height="600">
             {{else}}
             <div class="floating-placeholder">Your cover image here</div>
             {{/if}}
@@ -90,24 +44,24 @@
             <div class="stats-orbit">
                 <div class="stat-orbit">
                     <div class="count-wrap">
-                        <span class="count" data-target="120">0</span>
+                        <span class="count" data-target="{{@custom.stat_1_number}}">0</span>
                         <span class="plus">+</span>
                     </div>
-                    <p>NPO's have reached out to us</p>
+                    <p>{{@custom.stat_1_label}}</p>
                 </div>
                 <div class="stat-orbit">
                     <div class="count-wrap">
-                        <span class="count" data-target="200">0</span>
+                        <span class="count" data-target="{{@custom.stat_2_number}}">0</span>
                         <span class="plus">+</span>
                     </div>
-                    <p>Tech vendors have attended our events</p>
+                    <p>{{@custom.stat_2_label}}</p>
                 </div>
                 <div class="stat-orbit">
                     <div class="count-wrap">
-                        <span class="count" data-target="30">0</span>
+                        <span class="count" data-target="{{@custom.stat_3_number}}">0</span>
                         <span class="plus">+</span>
                     </div>
-                    <p>NPO’s have engaged with us</p>
+                    <p>{{@custom.stat_3_label}}</p>
                 </div>
             </div>
         </div>
@@ -117,9 +71,10 @@
         <div class="bbb-container">
 
             <div class="bbb-item">
-                <h4 class="bbb-banner">BRIDGE</h4>
+                <h3 class="bbb-banner">BRIDGE</h3>
                 <div class="bbb-img-wrapper">
-                    <img src="{{asset 'images/bridge.webp'}}" alt="Bridge illustration" loading="lazy" class="lazy-load"
+                    <img src="{{#if @custom.bridge_image}}{{img_url @custom.bridge_image size="m"}}{{else}}{{asset 'images/bridge.webp'}}{{/if}}"
+                        alt="Bridge illustration" loading="lazy" class="lazy-load"
                         onload="this.classList.add('lazy-loaded')">
                 </div>
                 <div class="bbb-content">
@@ -128,9 +83,10 @@
             </div>
 
             <div class="bbb-item">
-                <h4 class="bbb-banner">BUILD</h4>
+                <h3 class="bbb-banner">BUILD</h3>
                 <div class="bbb-img-wrapper">
-                    <img src="{{asset 'images/build.webp'}}" alt="Build illustration" loading="lazy" class="lazy-load"
+                    <img src="{{#if @custom.build_image}}{{img_url @custom.build_image size="m"}}{{else}}{{asset 'images/build.webp'}}{{/if}}"
+                        alt="Build illustration" loading="lazy" class="lazy-load"
                         onload="this.classList.add('lazy-loaded')">
                 </div>
                 <div class="bbb-content">
@@ -139,9 +95,10 @@
             </div>
 
             <div class="bbb-item">
-                <h4 class="bbb-banner">BELONG</h4>
+                <h3 class="bbb-banner">BELONG</h3>
                 <div class="bbb-img-wrapper">
-                    <img src="{{asset 'images/belong.webp'}}" alt="Belong illustration" loading="lazy" class="lazy-load"
+                    <img src="{{#if @custom.belong_image}}{{img_url @custom.belong_image size="m"}}{{else}}{{asset 'images/belong.webp'}}{{/if}}"
+                        alt="Belong illustration" loading="lazy" class="lazy-load"
                         onload="this.classList.add('lazy-loaded')">
                 </div>
                 <div class="bbb-content">
@@ -194,6 +151,9 @@
             <div class="pulse-newsletter pulse-joined">
                 <h3>You're already part of the Network.</h3>
                 <p>Thank you for supporting our work.</p>
+                <div class="pulse-account-actions">
+                    <a href="#/portal/account" data-portal="account" class="pulse-account-btn">Manage Account</a>
+                </div>
             </div>
             {{else}}
             <div class="pulse-newsletter">
@@ -204,10 +164,21 @@
                 <p>Join the movement, stay in the loop.</p>
 
                 <form data-members-form="subscribe" class="pulse-form">
-                    <input data-members-email type="email" placeholder="you@nonprofit.org" required
-                        aria-label="Email address">
-                    <button type="submit">Subscribe</button>
+                    <div class="pulse-form-group">
+                        <input data-members-email type="email" placeholder="you@nonprofit.org" required
+                            aria-label="Email address">
+                        <button type="submit">Subscribe</button>
+                    </div>
+                    
+                    <div class="message-success">
+                        Check your inbox to confirm your subscription!
+                    </div>
+                    <div class="message-error" data-members-error></div>
                 </form>
+                
+                <div class="signin-prompt">
+                    Already part of the Network? <a href="#/portal/signin" data-portal="signin">Sign in &rarr;</a>
+                </div>
             </div>
             {{/if}}
 
@@ -218,17 +189,13 @@
                 <div class="update-content">
                     {{#if feature_image}}
                     <div class="update-img">
-                        <img src="{{img_url feature_image size=" m"}}" alt="{{title}}" loading="lazy" class="lazy-load"
-                            onload="this.classList.add('lazy-loaded')" width="140" height="140">
+                        <img src="{{img_url feature_image size="l"}}" alt="{{title}}" loading="lazy" decoding="async" class="lazy-load"
+                            onload="this.classList.add('lazy-loaded')">
                     </div>
                     {{/if}}
                     <div class="update-text">
                         <h4><a href="{{url}}">{{title}}</a></h4>
-                        {{#if custom_excerpt}}
-                        <p>{{custom_excerpt}}</p>
-                        {{else}}
-                        <p>{{excerpt words="18"}}</p>
-                        {{/if}}
+                        <p class="update-excerpt">{{excerpt words="18"}}...</p>
                         <a href="{{url}}" class="read-more">Read more →</a>
                     </div>
                 </div>
@@ -249,21 +216,21 @@
             <div class="ring-static">
 
                 <a href="https://aikyamfellows.org" target="_blank"><img src="{{asset 'images/alliance/aikyam.webp'}}"
-                        alt="Aikyam"></a>
+                        alt="Aikyam" loading="lazy"></a>
                 <a href="https://aspire.ashoka.org" target="_blank"><img src="{{asset 'images/alliance/ashoka.webp'}}"
-                        alt="Ashoka"></a>
+                        alt="Ashoka" loading="lazy"></a>
                 <a href="https://fossunited.org" target="_blank"><img src="{{asset 'images/alliance/fossunited.webp'}}"
-                        alt="FOSS United"></a>
+                        alt="FOSS United" loading="lazy"></a>
                 <a href="https://github.com" target="_blank"><img src="{{asset 'images/alliance/github.webp'}}"
-                        alt="GitHub"></a>
+                        alt="GitHub" loading="lazy"></a>
                 <a href="https://reapbenefit.org" target="_blank"><img
-                        src="{{asset 'images/alliance/reap_benefit.webp'}}" alt="Reap Benefit"></a>
+                        src="{{asset 'images/alliance/reap_benefit.webp'}}" alt="Reap Benefit" loading="lazy"></a>
                 <a href="https://samagata.org" target="_blank"><img src="{{asset 'images/alliance/samagata.webp'}}"
-                        alt="Samagatha"></a>
+                        alt="Samagatha" loading="lazy"></a>
                 <a href="https://www.tech4goodcommunity.com" target="_blank"><img
-                        src="{{asset 'images/alliance/t4gc.webp'}}" alt="Tech4Good"></a>
+                        src="{{asset 'images/alliance/t4gc.webp'}}" alt="Tech4Good" loading="lazy"></a>
                 <a href="https://tinkerhub.org" target="_blank"><img src="{{asset 'images/alliance/tinkerhub.webp'}}"
-                        alt="TinkerHub"></a>
+                        alt="TinkerHub" loading="lazy"></a>
 
             </div>
         </div>
@@ -273,16 +240,16 @@
         <h2>Impact Stories</h2>
 
         <div class="impact-static">
-            {{#get "posts" filter="tag:impact-stories" limit="5" include="tags,feature_image"}}
+            {{#get "posts" filter="tag:impact-stories" limit="4" include="tags,feature_image"}}
             {{#if posts}}
 
             {{#foreach posts}}
             <a href="{{url}}" class="impact-card {{#unless feature_image}}no-image{{/unless}}">
 
                 {{#if feature_image}}
-                <img src="{{img_url feature_image size=" l"}}" alt="{{title}}" loading="lazy">
+                <img src="{{img_url feature_image size="l"}}" alt="{{title}}" loading="lazy" decoding="async">
                 {{else}}
-                <img src="{{asset 'images/placeholder-impact.webp'}}" alt="placeholder">
+                <img src="{{asset 'images/placeholder-impact.webp'}}" alt="placeholder" loading="lazy">
                 {{/if}}
 
                 <div class="impact-overlay">
@@ -312,18 +279,24 @@
                 </div>
 
                 {{#get "posts" filter="tag:tools" limit="4" include="feature_image"}}
+                {{#if posts}}
                 <div class="static-grid">
                     {{#foreach posts}}
                     <a href="{{url}}" class="tool-card" title="{{title}}">
                         {{#if feature_image}}
-                        <img class="img-bg" src="{{img_url feature_image size=" xs"}}" alt="" aria-hidden="true">
-                        <img class="img-fg" src="{{img_url feature_image size=" xs"}}" alt="{{title}}">
+                        <img class="img-bg" src="{{img_url feature_image size="xs"}}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img class="img-fg" src="{{img_url feature_image size="xs"}}" alt="{{title}}" loading="lazy" decoding="async">
                         {{else}}
                         <span class="tool-text">{{title}}</span>
                         {{/if}}
                     </a>
                     {{/foreach}}
                 </div>
+                {{else}}
+                <div class="section-placeholder">
+                    <p>No tools yet. Add posts with the <strong>tools</strong> tag.</p>
+                </div>
+                {{/if}}
                 {{/get}}
 
                 <a href="/tag/tools/" class="view-all-btn">View all tools</a>
@@ -336,18 +309,24 @@
                 </div>
 
                 {{#get "posts" filter="tag:verified-experts" limit="4" include="feature_image"}}
+                {{#if posts}}
                 <div class="static-grid">
                     {{#foreach posts}}
                     <a href="{{url}}" class="expert-card" title="{{title}}">
                         {{#if feature_image}}
-                        <img class="img-bg" src="{{img_url feature_image size=" xs"}}" alt="" aria-hidden="true">
-                        <img class="img-fg" src="{{img_url feature_image size=" xs"}}" alt="{{title}}">
+                        <img class="img-bg" src="{{img_url feature_image size="xs"}}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img class="img-fg" src="{{img_url feature_image size="xs"}}" alt="{{title}}" loading="lazy" decoding="async">
                         {{else}}
                         <span class="expert-initial">{{title.[0]}}</span>
                         {{/if}}
                     </a>
                     {{/foreach}}
                 </div>
+                {{else}}
+                <div class="section-placeholder">
+                    <p>No verified experts yet. Add posts with the <strong>verified-experts</strong> tag.</p>
+                </div>
+                {{/if}}
                 {{/get}}
 
                 <a href="/tag/verified-experts/" class="view-all-btn">Meet all experts</a>

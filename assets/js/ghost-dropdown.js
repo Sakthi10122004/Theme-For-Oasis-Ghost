@@ -1,5 +1,5 @@
 document.documentElement.classList.add("js-ready");
-(function($) {
+(function ($) {
     "use strict";
 
     /* =============================================================
@@ -18,7 +18,9 @@ document.documentElement.classList.add("js-ready");
 
     document.querySelectorAll('.nebula-nav-horizontal li').forEach(hideRawNode);
 
-    new MutationObserver((mutations) => {
+    // PERF: kept in a variable so it can be disconnected once the menu is
+    // built (it used to watch every DOM change on the page forever).
+    const rawNodeObserver = new MutationObserver((mutations) => {
         mutations.forEach((m) => {
             m.addedNodes.forEach((n) => {
                 if (n.nodeType === 1) {
@@ -27,7 +29,8 @@ document.documentElement.classList.add("js-ready");
                 }
             });
         });
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    });
+    rawNodeObserver.observe(document.documentElement, { childList: true, subtree: true });
 
     function multiLevel(targetElement = "ul li", mLhasSubmenu = "mL-has-submenu", mLsubmenu = "mL-submenu") {
         let mLparentDetecttext = "[-]";
@@ -36,7 +39,7 @@ document.documentElement.classList.add("js-ready");
         let mLparentIndex = [];
         let mLparentLen = 0;
 
-        $(`${targetElement} li`).each(function(index, element) {
+        $(`${targetElement} li`).each(function (index, element) {
             if ($(this).text().includes(mLparentDetecttext)) {
                 mLparentIndex.push(index);
                 mLparentLen++;
@@ -55,7 +58,7 @@ document.documentElement.classList.add("js-ready");
         for (let i = 0; i < mLparentLen; i++) {
             elIndex = 0;
 
-            $(`${targetElement} li`).each(function(index, element) {
+            $(`${targetElement} li`).each(function (index, element) {
                 let mLsubitem = $(this).text().includes(mLchildDetectText);
 
                 if (mLsubitem) {
@@ -81,7 +84,7 @@ document.documentElement.classList.add("js-ready");
         let lastChildIndex = 0,
             lastChildElementText;
 
-        $(`${targetElement} li`).each(function(index, element) {
+        $(`${targetElement} li`).each(function (index, element) {
             let lastMlElement = $(this).text().includes(lastMlElementText);
 
             if (lastMlElement) {
@@ -111,7 +114,7 @@ document.documentElement.classList.add("js-ready");
 
     function remove_text(textClass, replacedText) {
         const mLhasSubmenuEL = $(`.${textClass}`);
-        mLhasSubmenuEL.each(function() {
+        mLhasSubmenuEL.each(function () {
             $(this).css('display', '');
             $(this).find('li').css('display', '');
 
@@ -119,6 +122,18 @@ document.documentElement.classList.add("js-ready");
                 let textFull = $(this).find("> a:first").text();
                 $(this).find("> a:first").text(textFull.replaceAll(replacedText, ""));
             }
+        });
+    }
+
+    // Open/close one dropdown and keep aria-expanded in sync.
+    function setSubmenu($li, open) {
+        $li.toggleClass('open', open);
+        $li.children('a, .submenu-toggle').attr('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeAllSubmenus($except) {
+        $('.nebula-nav-horizontal .menu-item-has-children.open').each(function () {
+            if (!$except || this !== $except[0]) setSubmenu($(this), false);
         });
     }
 
@@ -132,47 +147,156 @@ document.documentElement.classList.add("js-ready");
         $mobileNav.off('click.mobileMenu');
         $(document).off('click.mobileMenu');
         $(document).off('keydown.mobileMenu');
+        $(document).off('click.desktopSubmenu');
 
         if ($hamburger.length && $mobileNav.length) {
-            $hamburger.on('click.mobileMenu', function(e) {
+            $hamburger.on('click.mobileMenu', function (e) {
                 e.stopPropagation();
                 $(this).toggleClass('active');
                 $mobileNav.toggleClass('active');
-                $body.css('overflow', $mobileNav.hasClass('active') ? 'hidden' : '');
+                $body.toggleClass('menu-open');
             });
 
-            $mobileNav.on('click.mobileMenu', 'a', function(e) {
-                // Fixed - submenu links MUST navigate
-                if ($(this).closest('.ghost-submenu').length) {
-                    return true; // allow native navigation
+            // ─── INSTANT NAVIGATION: prefetch on touchstart, navigate on touchend ─────
+            // Fires 100-200ms BEFORE click registers, so the page starts loading
+            // the moment a finger touches the link. Navigation feels instantaneous.
+            let _touchMoved = false;
+            let _touchStartY = 0;
+
+            $mobileNav.on('touchstart.fastNav', 'a', function (e) {
+                const touch = e.originalEvent.touches[0];
+                _touchStartY = touch.clientY;
+                _touchMoved = false;
+
+                const href = this.href;
+                // Only prefetch same-origin internal links
+                if (href && href.startsWith(window.location.origin) &&
+                    !$(this).parent().hasClass('menu-item-has-children')) {
+                    // Prefetch the target page immediately on first touch
+                    const existing = document.querySelector(`link[rel="prefetch"][href="${href}"]`);
+                    if (!existing) {
+                        const prefetch = document.createElement('link');
+                        prefetch.rel = 'prefetch';
+                        prefetch.href = href;
+                        document.head.appendChild(prefetch);
+                    }
                 }
-                
+            });
+
+            $mobileNav.on('touchmove.fastNav', 'a', function (e) {
+                // Detect scroll so we don't navigate when user is scrolling
+                if (Math.abs(e.originalEvent.touches[0].clientY - _touchStartY) > 8) {
+                    _touchMoved = true;
+                }
+            });
+
+            $mobileNav.on('touchend.fastNav', 'a', function (e) {
+                if (_touchMoved) return; // was a scroll, not a tap
+
+                const rawHref = this.getAttribute('href') || '';
+                const href = this.href;
+
+                // Skip: hash links, portal links, JS-trigger classes, non-internal, parent items
+                if (!href ||
+                    rawHref === '#' ||
+                    rawHref.startsWith('#') ||
+                    rawHref.includes('/portal/') ||
+                    this.classList.contains('js-get-started') ||
+                    this.classList.contains('js-portal') ||
+                    !href.startsWith(window.location.origin) ||
+                    $(this).parent().hasClass('menu-item-has-children')) {
+                    return; // let default click/Ghost handler take over
+                }
+
+                e.preventDefault();
+                window.location.href = href;
+            });
+
+            $mobileNav.on('click.mobileMenu', 'a', function (e) {
+                // Submenu links: navigate immediately
+                if ($(this).closest('.ghost-submenu').length) {
+                    return true;
+                }
+
+                // Parent item with children (e.g. "Resources"): the link opens
+                // its own page like any other item. The dropdown is opened by
+                // hover (desktop) or the chevron button (mobile).
+                // Exception: large touch screens without hover (e.g. iPad in
+                // landscape, desktop layout) — first tap opens the dropdown,
+                // second tap opens the page.
+                if ($(this).parent().hasClass('menu-item-has-children')) {
+                    const $parent = $(this).parent();
+                    const desktopNoHover = window.matchMedia('(min-width: 1151px) and (hover: none)').matches;
+                    if (desktopNoHover && !$parent.hasClass('open')) {
+                        e.preventDefault();
+                        closeAllSubmenus($parent);
+                        setSubmenu($parent, true);
+                        return false;
+                    }
+                    return true;
+                }
+
                 if ($(e.target).closest('svg').length > 0) {
                     return;
                 }
 
-                if (!$(this).parent().hasClass('menu-item-has-children')) {
-                    $mobileNav.removeClass('active');
-                    $hamburger.removeClass('active');
-                    $body.css('overflow', '');
-                }
+                return true;
             });
 
-            $(document).on('click.mobileMenu', function(e) {
+            $(document).on('click.mobileMenu', function (e) {
                 if (!$mobileNav.is(e.target) && $mobileNav.has(e.target).length === 0 && !$hamburger.is(e.target)) {
                     $mobileNav.removeClass('active');
                     $hamburger.removeClass('active');
-                    $body.css('overflow', '');
+                    $body.removeClass('menu-open');
                 }
             });
 
-            $(document).on('keydown.mobileMenu', function(e) {
+            $(document).on('keydown.mobileMenu', function (e) {
                 if (e.key === 'Escape' && $mobileNav.hasClass('active')) {
                     $mobileNav.removeClass('active');
                     $hamburger.removeClass('active');
-                    $body.css('overflow', '');
+                    $body.removeClass('menu-open');
                 }
             });
+        }
+
+        // ✅ UNIVERSAL: Submenu toggle click handler (works on desktop + mobile)
+        $(document).off('click.submenuToggle').on('click.submenuToggle', '.submenu-toggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $parent = $(this).parent();
+            var open = !$parent.hasClass('open');
+
+            // Close any other open dropdowns (accordion behaviour)
+            closeAllSubmenus($parent);
+            setSubmenu($parent, open);
+        });
+
+        // DESKTOP: a dropdown opened by click closes again when the pointer leaves
+        // (hover itself is handled in CSS). Not on touch-only screens.
+        $(document).off('mouseleave.desktopSubmenu')
+            .on('mouseleave.desktopSubmenu', '.nebula-nav-horizontal .menu-item-has-children', function () {
+                if (window.matchMedia('(min-width: 1151px) and (hover: hover)').matches) {
+                    setSubmenu($(this), false);
+                }
+            });
+
+        // ✅ DESKTOP: Close submenus when clicking outside
+        $(document).on('click.desktopSubmenu', function (e) {
+            if (!$(e.target).closest('.menu-item-has-children').length) {
+                closeAllSubmenus();
+            }
+        });
+
+        // ✅ ESC to close desktop submenus
+        $(document).on('keydown.desktopSubmenu', function (e) {
+            if (e.key === 'Escape') {
+                closeAllSubmenus();
+            }
+        });
+        // Auto open parent if a child is active
+        if ($(window).width() <= 1150) {
+            setSubmenu($('.nebula-nav-horizontal li.nav-current').closest('.menu-item-has-children'), true);
         }
     }
 
@@ -210,7 +334,7 @@ document.documentElement.classList.add("js-ready");
 
         $(`${targetElement}`).parent().addClass('ghost-dropdown-menu');
 
-        parentEl.each(function(index, element) {
+        parentEl.each(function (index, element) {
             if ($(this).text().indexOf(hasChildDetectText) >= 0) {
                 parentIndex.push(index);
                 parentLen++;
@@ -218,19 +342,28 @@ document.documentElement.classList.add("js-ready");
                 $(this).push(element);
                 $(this).addClass(hasChildrenClasses);
                 $(this).append(`<ul class='${submenuUlClasses}'></ul>`);
-                $(targetElement).css("opacity", "1");
             }
         });
 
-        $(targetElement).css("opacity", "1");
-        
+
+
         // ✅ RESTORE ORIGINAL SVG APPEND (DESKTOP SAFE)
         $(`.${hasChildrenClasses}`).append(hasChildrenIcon);
+
+        // ✅ NEW: ADD TOGGLE BUTTON FOR MOBILE
+        if ($('.nebula-nav-horizontal').length) {
+            $(`.${hasChildrenClasses}`).each(function () {
+                $(this).children('a').attr({ 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+                if (!$(this).find('.submenu-toggle').length) {
+                    $(this).append('<button class="submenu-toggle" aria-label="Toggle Submenu" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>');
+                }
+            });
+        }
 
         for (let i = 0; i < parentLen; i++) {
             elIndex = 0;
 
-            childEL.each(function(index, element) {
+            childEL.each(function (index, element) {
                 let subitem = $(this).text().includes(subitemDetectText);
 
                 if (subitem) {
@@ -265,36 +398,35 @@ document.documentElement.classList.add("js-ready");
     }
 
     function initGhostDropdown() {
-        const checkNavReady = setInterval(function() {
-            const $nav = $('.nebula-nav-horizontal ul li');
-            if ($nav.length > 3 && $nav.first().text().trim()) {
-                clearInterval(checkNavReady);
+        // PERF: the navigation is server-rendered, so it is complete by the time
+        // this deferred script runs. This used to poll with setInterval(..., 0)
+        // (~250 checks/second) and never stopped if the menu had 3 items or
+        // fewer (leaving the mobile menu dead). Initialise once, immediately.
+        ghost_dropdown({
+            targetElement: ".nebula-nav-horizontal ul li",
+            hasChildrenClasses: "menu-item-has-children",
+            hasChildDetectText: "[has_child]",
+            submenuUlClasses: "ghost-submenu",
+            subitemDetectText: "[subitem]",
+            subitemLiClasses: "subitem",
+            multi_level: true,
+            mega_menu: false
+        });
 
-                ghost_dropdown({
-                    targetElement: ".nebula-nav-horizontal ul li",
-                    hasChildrenClasses: "menu-item-has-children",
-                    hasChildDetectText: "[has_child]",
-                    submenuUlClasses: "ghost-submenu",
-                    subitemDetectText: "[subitem]",
-                    subitemLiClasses: "subitem",
-                    multi_level: true,
-                    mega_menu: false
-                });
-
-                document.querySelector(".nebula-nav-horizontal")?.classList.add("nav-ready");
-            }
-        }, 50);
+        const nav = document.querySelector(".nebula-nav-horizontal");
+        if (nav) nav.classList.add("nav-ready");
+        document.body.classList.add("header-ready");
+        rawNodeObserver.disconnect();
     }
 
-    $(document).ready(function() {
+    $(document).ready(function () {
         initGhostDropdown();
     });
 
 }(jQuery));
 
-$(window).on('load pageshow', function() {
+$(window).on('load pageshow', function () {
     $('body').addClass('loaded');
-    $('.nebula-nav-horizontal').css({ opacity: 1, visibility: 'visible' });
 });
 
 setTimeout(() => {

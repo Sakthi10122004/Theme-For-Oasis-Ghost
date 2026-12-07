@@ -1,0 +1,760 @@
+/* Critical CSS - Above the fold */
+.oasis-community {
+    background-color: var(--color-bg-light);
+    color: var(--color-text-dark);
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* =========================
+   HERO — PERFECT EDITORIAL
+========================= */
+
+.hero {
+    background: var(--color-page-bg);
+    padding: clamp(2.5rem, 8vw, 4rem) 1rem clamp(0.5rem, 2vw, 0.7rem) 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Text block */
+.hero-container {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto clamp(1.5rem, 5vw, 3rem);
+    padding: 0 1.5rem;
+    text-align: center;
+}
+
+.hero-title {
+    font-size: clamp(1.6rem, 4.8vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-text-primary);
+    margin-bottom: clamp(0.8rem, 2vw, 1.3rem);
+    text-align: center;
+    width: 100%;
+}
+
+.hero-highlight {
+    background: var(--color-accent-2);
+    padding: 0.15em 0.35em;
+    border-radius: 0.4rem;
+    display: inline-block;
+}
+
+.hero-description {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+    line-height: 1.7;
+    color: var(--color-text-muted);
+}
+
+/* Image block — scoped to network page only */
+.oasis-community .hero-image-wrapper {
+    width: min(90%, 55%, 1600px);
+    margin: clamp(1rem, 3vw, 2rem) auto;
+    display: flex;
+    justify-content: center;
+}
+
+.oasis-community .hero-image {
+    width: 100%;
+    height: auto;
+    max-height: min(560px, 60vh);
+    display: block;
+    border-radius: clamp(1.2rem, 3vw, 2.2rem);
+    object-fit: cover;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.18);
+}
+
+/* =========================
+   SECTIONS COMMON
+========================= */
+
+.who-section,
+.benefits-section,
+.join-section,
+.testimonials-section,
+.partners-section {
+    padding: clamp(2rem, 6vw, 3.75rem) 0;
+}
+
+.section-title {
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    font-weight: 700;
+    text-align: center;
+    margin: 0 auto clamp(0.625rem, 2vw, 1rem);
+    width: 100%;
+    line-height: 1.2;
+}
+
+.section-lead {
+    font-size: clamp(0.9375rem, 2.5vw, 1.125rem);
+    line-height: 1.6;
+    text-align: center;
+    margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+    max-width: min(800px, 90%);
+    opacity: 0.9;
+}
+
+/* =========================
+   CATEGORY GRID
+========================= */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.category-card {
+    background-color: var(--color-secondary);
+    padding: clamp(1.125rem, 3vw, 2rem);
+    border-radius: 12px;
+    border: 1px solid var(--color-border-light);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.category-card h3 {
+    font-size: clamp(1.0625rem, 2.5vw, 1.25rem);
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+}
+
+.category-card p {
+    font-size: clamp(0.8125rem, 2vw, 0.9375rem);
+    line-height: 1.6;
+    margin: 0;
+    opacity: 0.85;
+}
+
+/* =========================
+   BENEFITS GRID - FIXED ARROWS
+========================= */
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.benefit-card {
+    background-color: var(--color-card-bg);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 12px;
+    border: 1px solid var(--color-border-light);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.benefit-card h3 {
+    font-size: clamp(1.25rem, 3vw, 1.5rem);
+    font-weight: 700;
+    margin: 0 0 clamp(1.25rem, 2.5vw, 1.5rem);
+    width: 100%;
+    line-height: 1.3;
+}
+
+.benefit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    flex: 1;
+}
+
+.benefit-list li {
+    font-size: clamp(0.9375rem, 2.2vw, 1rem);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    position: relative;
+    padding-left: 2rem;
+    word-break: break-word;
+    min-height: 1.8rem;
+}
+
+/* Fixed checkmark positioning - naturally aligned at the top */
+.benefit-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--color-accent-1);
+    font-weight: 800;
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
+
+/* No hover effects on arrows */
+
+/* Bold text within list items */
+.benefit-list strong {
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+/* Desktop styles */
+@media (min-width: 1025px) {
+    .benefit-list li {
+        padding-left: 2.2rem;
+    }
+}
+
+/* Tablet (768px to 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .benefit-card {
+        padding: 1.5rem;
+    }
+
+    .benefit-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .benefit-list li {
+        font-size: 0.9375rem;
+        padding-left: 1.75rem;
+        margin-bottom: 0.875rem;
+        min-height: 1.6rem;
+    }
+}
+
+/* Mobile (767px and below) */
+@media (max-width: 767px) {
+    .benefits-grid {
+        gap: 1rem;
+    }
+
+    .benefit-card {
+        padding: 1.25rem;
+    }
+
+    .benefit-card h3 {
+        font-size: 1.125rem;
+        margin-bottom: 0.875rem;
+    }
+
+    .benefit-list li {
+        font-size: 0.875rem;
+        padding-left: 1.5rem;
+        margin-bottom: 0.75rem;
+        line-height: 1.5;
+        min-height: 1.5rem;
+    }
+}
+
+/* Small mobile (480px and below) */
+@media (max-width: 480px) {
+    .benefit-card {
+        padding: 1rem;
+    }
+
+    .benefit-list li {
+        padding-left: 1.35rem;
+        font-size: 0.8125rem;
+        min-height: 1.4rem;
+        margin-bottom: 0.625rem;
+    }
+}
+
+/* Handle very long words on all devices */
+.benefit-list li {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+/* =========================
+   JOIN SECTION
+========================= */
+
+.join-card-horizontal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    background-color: var(--color-card-bg);
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border-radius: 20px;
+    border: 1px solid var(--color-border-light);
+}
+
+.join-left h3 {
+    font-size: clamp(1.125rem, 3vw, 1.5rem);
+    font-weight: 700;
+    margin-bottom: clamp(0.75rem, 2vw, 1rem);
+}
+
+.join-left p {
+    font-size: clamp(0.875rem, 2.2vw, 1rem);
+    line-height: 1.6;
+    margin-bottom: clamp(1.25rem, 3vw, 1.5rem);
+    opacity: 0.9;
+}
+
+.join-steps {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    margin: 0;
+}
+
+.join-steps li {
+    font-size: clamp(0.8125rem, 2vw, 0.9375rem);
+    line-height: 1.7;
+    margin-bottom: clamp(0.625rem, 1.5vw, 0.875rem);
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.join-steps li a {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    word-break: break-word;
+}
+
+.join-right {
+    background-color: var(--color-accent-2);
+    border-radius: 16px;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    text-align: center;
+    height: fit-content;
+}
+
+.join-right h3 {
+    font-size: clamp(1.0625rem, 2.5vw, 1.375rem);
+    font-weight: 700;
+    margin-bottom: clamp(0.75rem, 2vw, 0.875rem);
+}
+
+.join-right p {
+    font-size: clamp(0.875rem, 2vw, 0.9375rem);
+    line-height: 1.6;
+    margin-bottom: clamp(1.25rem, 3vw, 1.5rem);
+    opacity: 0.9;
+}
+
+/* =========================
+   TESTIMONIALS
+========================= */
+
+.testimonial-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+    gap: clamp(1.5rem, 3vw, 2rem);
+    align-items: stretch;
+    margin-bottom: 2rem;
+}
+
+.testimonial-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+}
+
+.testimonial-heading {
+    font-size: clamp(1.125rem, 2.5vw, 1.25rem);
+    font-weight: 700;
+    margin: 0 0 clamp(1.25rem, 3vw, 1.5rem);
+    text-align: center;
+}
+
+.testimonial-slider {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.testimonial-track {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.testimonial-item {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: flex;
+}
+
+.testimonial-item blockquote {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--color-card-bg);
+    padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem);
+    border-radius: 20px;
+    border: 1px solid var(--color-border-light);
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* <a> wrapper inside blockquote — inherits all blockquote layout, no default link styles */
+.testimonial-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.testimonial-item p {
+    width: 100%;
+    font-size: clamp(0.875rem, 2.2vw, 1.05rem);
+    line-height: 1.7;
+    margin: 0 0 1rem;
+    font-style: italic;
+    text-align: center;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+.testimonial-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.5rem, 1.5vw, 0.75rem);
+    width: 100%;
+}
+
+.testimonial-item cite {
+    display: inline-flex;
+    align-items: center;
+    font-size: clamp(0.75rem, 2vw, 0.8125rem);
+    font-weight: 700;
+    font-style: normal;
+    color: var(--color-text-primary);
+    background-color: var(--color-accent-2);
+    border: 1px solid var(--color-border-light);
+    border-radius: 30px;
+    padding: 0.3rem clamp(0.6rem, 2vw, 1.1rem);
+    letter-spacing: 0.01em;
+    width: fit-content;
+    text-align: center;
+}
+
+.read-story-link {
+    font-size: clamp(0.625rem, 1.8vw, 0.6875rem);
+    font-weight: 800;
+    color: var(--color-accent-1);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+    margin-top: 0.25rem;
+}
+
+.testimonial-col .hero-cta {
+    margin-top: 2rem;
+    align-self: center;
+    width: fit-content;
+    padding: 0.9rem clamp(1.5rem, 4vw, 2.2rem);
+}
+
+/* =========================
+   PARTNERS SECTION
+========================= */
+
+.partners-marquee {
+    overflow: hidden;
+    margin-bottom: clamp(1.5rem, 4vw, 2rem);
+    background-color: var(--color-bg-card);
+    padding: clamp(1.25rem, 3vw, 2rem) 0;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-light);
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.partners-track {
+    display: flex;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    width: fit-content;
+}
+
+.partner-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(4rem, 12vw, 6.25rem);
+    height: clamp(4rem, 12vw, 6.25rem);
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f5f5f0;
+}
+
+.partner-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.partners-cta {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--color-button);
+    color: var(--color-text-light);
+    padding: clamp(0.8rem, 2.5vw, 1rem) clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--radius-button);
+    font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 8px 24px var(--shadow-dark);
+}
+
+.partners-section .container {
+    text-align: center;
+}
+
+/* =========================
+   FINAL CTA
+========================= */
+
+.final-cta {
+    padding: clamp(3rem, 8vw, 5rem) 0;
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+}
+
+.cta-content {
+    text-align: center;
+    max-width: min(700px, 90%);
+    margin: 0 auto;
+}
+
+.cta-content h2 {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    font-weight: 700;
+    margin: 0 0 clamp(0.75rem, 2vw, 1rem);
+    line-height: 1.2;
+}
+
+.cta-content p {
+    font-size: clamp(0.9375rem, 2.5vw, 1.125rem);
+    line-height: 1.6;
+    margin: 0 0 clamp(1.5rem, 4vw, 2rem);
+    opacity: 0.9;
+}
+
+.cta-button {
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    padding: clamp(0.75rem, 2vw, 0.875rem) clamp(1.5rem, 4vw, 2.25rem);
+    background: var(--color-background-dark);
+    color: var(--color-text-light);
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    font-weight: 700;
+    border: 2px solid var(--color-border-light);
+    text-align: center;
+}
+
+/* =========================
+   RESPONSIVE GRID LAYOUTS
+========================= */
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) {
+    .container {
+        padding: 0 2rem;
+    }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .benefits-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .testimonial-columns {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .container {
+        padding: 0 1.5rem;
+    }
+
+    .join-card-horizontal {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .oasis-community .hero-image-wrapper {
+        width: 55%;
+    }
+}
+
+/* =========================
+   MOBILE HERO IMAGE - INCREASED SIZE
+========================= */
+
+/* Mobile (767px and below) - Increased hero image size */
+@media (max-width: 767px) {
+
+    /* Remove top padding — cosmic-flow already clears the fixed header */
+    .hero {
+        padding-top: 0;
+    }
+
+    .oasis-community .hero-image-wrapper {
+        width: 100%;
+        margin: 1.5rem auto 1rem;
+    }
+
+    .oasis-community .hero-image {
+        max-height: 70vh;
+        border-radius: 1.5rem;
+    }
+}
+
+/* Small mobile (480px and below) - Even larger */
+@media (max-width: 480px) {
+    .oasis-community .hero-image-wrapper {
+        width: 100%;
+        margin: 1rem auto 0.5rem;
+    }
+
+    .oasis-community .hero-image {
+        max-height: 75vh;
+        border-radius: 1.2rem;
+    }
+}
+
+/* Very small mobile (375px and below) */
+@media (max-width: 375px) {
+    .oasis-community .hero-image-wrapper {
+        width: 100%;
+        margin: 0.75rem auto 0.25rem;
+    }
+
+    .oasis-community .hero-image {
+        max-height: 80vh;
+        border-radius: 1rem;
+    }
+}
+
+/* =========================
+   TOUCH DEVICE OPTIMIZATIONS
+========================= */
+
+@media (hover: none) and (pointer: coarse) {
+    .partner-item {
+        opacity: 1;
+    }
+
+    .partner-item img {
+        filter: grayscale(0%);
+    }
+}
+
+/* =========================
+   ACCESSIBILITY - REDUCE MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =========================
+   LANDSCAPE ORIENTATION
+========================= */
+
+@media (max-height: 600px) and (orientation: landscape) {
+    .hero {
+        padding: 1.5rem 1rem 0.5rem;
+    }
+
+    .oasis-community .hero-image-wrapper {
+        max-height: 60vh;
+    }
+
+    .oasis-community .hero-image {
+        max-height: 60vh;
+    }
+}
+
+/* =========================
+   HIGH DPI SCREENS
+========================= */
+
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+    .oasis-community .hero-image {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* =========================
+   PRINT STYLES
+========================= */
+
+@media print {
+
+    .hero-image-wrapper,
+    .partners-marquee,
+    .testimonial-slider,
+    .join-right {
+        break-inside: avoid;
+    }
+
+    .category-card,
+    .benefit-card,
+    .testimonial-item blockquote {
+        box-shadow: none;
+        border: 1px solid #000;
+    }
+
+    .partner-item img {
+        filter: grayscale(0%);
+    }
+}

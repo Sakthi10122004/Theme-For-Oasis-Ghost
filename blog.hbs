@@ -15,7 +15,7 @@
                 <a href="{{url}}" class="blog-card-link">
                     {{#if feature_image}}
                     <div class="blog-card-image">
-                        <img src="{{feature_image}}" alt="{{title}}" loading="lazy">
+                        <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy" decoding="async">
                     </div>
                     {{else}}
                     <div class="blog-card-image placeholder"></div>

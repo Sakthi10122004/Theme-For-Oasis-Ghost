@@ -1,18 +1,19 @@
 /* Single Post Page CSS */
 
 #site-main.site-main.full-width {
-  font-family: 'Arial', sans-serif;
+  font-family: var(--gh-font-body);
   line-height: 1.6;
   color: var(--blog-text-dark);
   background: var(--color-page-background);
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
 .article {
   background: var(--color-page-background);
-  padding: 60px 0;
+  padding: 30px 0;
+  /* Reduced from 60px */
 }
 
 .article-header {
@@ -25,16 +26,13 @@
 .article-title {
   font-size: clamp(2.2rem, 4vw, 3.2rem);
   font-weight: 800;
-  background: linear-gradient(135deg, var(--blog-primary), var(--blog-primary));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-primary);
   margin-bottom: .75rem;
 }
 
 .article-excerpt {
   font-size: 1.2rem;
-  color: #666;
+  color: var(--color-primary);
   margin: 0 0 30px;
   max-width: 600px;
   margin-left: auto;
@@ -65,7 +63,9 @@
 }
 
 .post-feature-image {
-  margin: -60px 0 60px;
+  margin: 0 auto 40px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -73,10 +73,9 @@
 
 .post-feature-image img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   object-fit: cover;
-  min-height: 400px;
 }
 
 .gh-content {
@@ -103,6 +102,8 @@
 
 .gh-content p {
   margin-bottom: 20px;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .gh-content a {
@@ -145,7 +146,7 @@
 .article-comments {
   padding: 60px 0;
   border-top: 1px solid var(--blog-border-color);
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
   padding-left: 20px;
   padding-right: 20px;
@@ -176,6 +177,54 @@
   color: var(--blog-text-dark);
 }
 
+/* Article Share */
+.article-share {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 30px 0;
+  margin-top: 40px;
+  border-top: 1px solid var(--blog-border-color);
+  flex-wrap: wrap;
+}
+
+.share-label {
+  font-weight: 600;
+  margin-right: 8px;
+  color: var(--blog-text-dark);
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-card-background, #fff);
+  border: 1px solid var(--blog-border-color);
+  color: var(--blog-text-dark);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.share-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.share-btn.copy-link svg {
+  fill: none;
+}
+
+.share-btn:hover {
+  background: var(--color-accent-1);
+  color: #fff;
+  border-color: var(--color-accent-1);
+  transform: translateY(-2px);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   #site-main.site-main.full-width {
@@ -183,7 +232,8 @@
   }
 
   .article {
-    padding: 40px 0;
+    /* Remove top padding — cosmic-flow already clears the fixed header */
+    padding: 0 0 30px;
   }
 
   .article-header {
@@ -205,11 +255,9 @@
   }
 
   .post-feature-image {
-    margin: -40px 0 40px;
-  }
-
-  .post-feature-image img {
-    min-height: 250px;
+    width: 100%;
+    height: auto;
+    margin-bottom: 30px;
   }
 
   .gh-content h1 {

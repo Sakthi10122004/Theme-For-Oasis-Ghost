@@ -33,7 +33,7 @@
   gap: 2rem;
   align-items: center;
   padding: 2rem;
-  min-height: 80vh;
+  min-height: 90vh;
   background: var(--color-page-bg);
   max-width: 100%;
   margin: 0 auto;
@@ -90,7 +90,7 @@
   width: 100%;
   height: auto;
   max-width: 100%;
-  max-height: 500px;
+  max-height: 650px;
   object-fit: cover;
   border-radius: 28px;
   box-shadow: 0 20px 50px var(--shadow-medium);
@@ -156,10 +156,10 @@
   .orbit-content {
     max-width: 500px;
   }
-  
+
   .floating-img,
   .floating-placeholder {
-    max-height: 450px;
+    max-height: 580px;
   }
 }
 
@@ -169,11 +169,11 @@
     padding: 4rem 5%;
     gap: 3rem;
   }
-  
+
   .hero-title {
     font-size: clamp(2rem, 3.5vw, 3rem);
   }
-  
+
   .hero-desc {
     font-size: clamp(1.1rem, 1.8vw, 1.3rem);
   }
@@ -214,7 +214,7 @@
   .floating-img {
     max-width: 100%;
     height: auto;
-    max-height: 400px;
+    max-height: 520px;
   }
 
   .floating-placeholder {
@@ -226,7 +226,8 @@
 /* Mobile Large */
 @media (max-width: 768px) {
   .hero-orbit {
-    padding: 3rem 4%;
+    /* Remove top padding — cosmic-flow already clears the fixed header */
+    padding: 0 4% 2rem;
     gap: 2.5rem;
   }
 
@@ -241,9 +242,9 @@
 
   .floating-img {
     border-radius: 20px;
-    max-height: 350px;
+    max-height: 450px;
   }
-  
+
   .floating-placeholder {
     height: 300px;
     border-radius: 20px;
@@ -253,7 +254,7 @@
 /* Mobile */
 @media (max-width: 480px) {
   .hero-orbit {
-    padding: 2rem 1rem;
+    padding: 0 1rem 1.5rem;
     gap: 2rem;
   }
 
@@ -269,9 +270,9 @@
 
   .floating-img {
     border-radius: 16px;
-    max-height: 250px;
+    max-height: 320px;
   }
-  
+
   .floating-placeholder {
     height: 250px;
     border-radius: 16px;
@@ -282,21 +283,21 @@
 /* Small Mobile */
 @media (max-width: 360px) {
   .hero-orbit {
-    padding: 1.5rem 0.75rem;
+    padding: 0 0.75rem 1.25rem;
   }
-  
+
   .hero-title {
     font-size: clamp(1.3rem, 6vw, 1.8rem);
   }
-  
+
   .hero-desc {
     font-size: 0.95rem;
   }
-  
+
   .floating-img {
-    max-height: 200px;
+    max-height: 260px;
   }
-  
+
   .floating-placeholder {
     height: 200px;
   }
@@ -380,7 +381,7 @@
     gap: 60px;
     padding: 0 40px;
   }
-  
+
   .bbb-item {
     height: 100%;
   }
@@ -393,7 +394,7 @@
     gap: 30px;
     padding: 0 20px;
   }
-  
+
   .bbb-banner {
     font-size: 1.3rem;
     padding: 12px 20px;
@@ -419,12 +420,12 @@
     gap: 25px;
     padding: 0 10px;
   }
-  
+
   .bbb-banner {
     font-size: 1.25rem;
     padding: 12px 15px;
   }
-  
+
   .bbb-img-wrapper {
     height: 200px;
   }
@@ -436,24 +437,24 @@
     padding: 30px 10px;
     background: linear-gradient(to bottom, var(--color-page-bg) 15%, var(--color-accent-2) 15%);
   }
-  
+
   .bbb-container {
     gap: 20px;
   }
-  
+
   .bbb-banner {
     font-size: 1.1rem;
     padding: 10px 12px;
   }
-  
+
   .bbb-img-wrapper {
     height: 160px;
   }
-  
+
   .bbb-content {
     padding: 15px;
   }
-  
+
   .bbb-content p {
     font-size: 0.95rem;
   }
@@ -464,20 +465,20 @@
   .bbb-section {
     padding: 25px 8px;
   }
-  
+
   .bbb-banner {
     font-size: 1rem;
     padding: 8px 10px;
   }
-  
+
   .bbb-img-wrapper {
     height: 140px;
   }
-  
+
   .bbb-content {
     padding: 12px;
   }
-  
+
   .bbb-content p {
     font-size: 0.9rem;
   }
@@ -580,20 +581,20 @@
   .stats-orbit {
     gap: 1.5rem;
   }
-  
+
   .stat-orbit {
     min-width: calc(50% - 1.5rem);
     padding: 1.25rem 0.75rem;
   }
-  
+
   .count {
     font-size: 2.25rem;
   }
-  
+
   .plus {
     font-size: 1.75rem;
   }
-  
+
   .stat-orbit p {
     font-size: 0.95rem;
   }
@@ -632,20 +633,20 @@
   .impact-wave {
     padding: 2.5rem 3%;
   }
-  
+
   .wave-container h2 {
     font-size: 1.75rem;
     margin-bottom: 2rem;
   }
-  
+
   .stat-orbit {
     padding: 1.25rem 0.75rem;
   }
-  
+
   .count {
     font-size: 2rem;
   }
-  
+
   .plus {
     font-size: 1.5rem;
   }
@@ -753,11 +754,11 @@
   .philosophy-constellation {
     padding: 5rem 5%;
   }
-  
+
   .constellation {
     gap: 3rem;
   }
-  
+
   .star-card {
     width: min(90%, 400px);
   }
@@ -768,21 +769,21 @@
   .philosophy-constellation {
     padding: 4rem 4%;
   }
-  
+
   .constellation-title {
     font-size: clamp(1.8rem, 3.5vw, 2.2rem);
     margin-bottom: 1.5rem;
   }
-  
+
   .constellation-sub-title {
     font-size: 1.1rem;
     margin-bottom: 3rem;
   }
-  
+
   .constellation {
     gap: 2rem;
   }
-  
+
   .star-card {
     width: 100%;
     max-width: 420px;
@@ -795,29 +796,29 @@
   .philosophy-constellation {
     padding: 3rem 3%;
   }
-  
+
   .constellation-title {
     font-size: 1.8rem;
     margin-bottom: 1.25rem;
   }
-  
+
   .constellation-sub-title {
     font-size: 1rem;
     margin-bottom: 2.5rem;
   }
-  
+
   .star-card {
     padding: 1.75rem 1.25rem;
   }
-  
+
   .star-card h3 {
     font-size: 1.25rem;
   }
-  
+
   .star-card p {
     font-size: 0.95rem;
   }
-  
+
   .meta {
     font-size: 0.85rem;
     padding: 6px 14px;
@@ -829,28 +830,28 @@
   .philosophy-constellation {
     padding: 2.5rem 2%;
   }
-  
+
   .constellation-title {
     font-size: 1.6rem;
   }
-  
+
   .constellation-sub-title {
     font-size: 0.95rem;
     margin-bottom: 2rem;
   }
-  
+
   .star-card {
     padding: 1.5rem 1rem;
   }
-  
+
   .star-card h3 {
     font-size: 1.2rem;
   }
-  
+
   .star-card p {
     font-size: 0.9rem;
   }
-  
+
   .meta {
     font-size: 0.8rem;
     padding: 5px 12px;
@@ -902,10 +903,76 @@
   font-size: clamp(0.95rem, 1.5vw, 1rem);
 }
 
+.signin-prompt {
+  margin-top: 2rem;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.signin-prompt a {
+  color: var(--color-accent-1);
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.signin-prompt a:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
 .pulse-form {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.pulse-form-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   width: 100%;
+}
+
+.pulse-form .message-success,
+.pulse-form .message-error {
+  display: none;
+  margin-top: 1rem;
+  padding: 0.85rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  animation: fadeSlideUp 0.3s ease-out;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pulse-form.success .message-success {
+  display: block;
+  background: rgba(30, 203, 114, 0.1);
+  color: #1a9e59;
+  border: 1px solid rgba(30, 203, 114, 0.3);
+}
+
+.pulse-form.error .message-error {
+  display: block;
+  background: rgba(226, 84, 64, 0.08);
+  color: #d93829;
+  border: 1px solid rgba(226, 84, 64, 0.3);
+}
+
+.pulse-form.loading button {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.pulse-form.success .pulse-form-group {
+  display: none;
 }
 
 .pulse-form input {
@@ -935,6 +1002,27 @@
   opacity: 0.9;
 }
 
+.pulse-account-actions {
+  margin-top: 1.5rem;
+}
+
+.pulse-account-btn {
+  display: inline-block;
+  background: var(--color-button);
+  color: var(--color-text-light);
+  padding: 0.85rem 1.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.pulse-account-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
 /* --- Update Card Specifics --- */
 .pulse-update {
   gap: 16px;
@@ -955,13 +1043,15 @@
 
 .update-content {
   display: flex;
-  gap: clamp(1rem, 3vw, 20px);
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 16px;
+  flex-grow: 1;
 }
 
 .update-img {
-  width: clamp(100px, 15vw, 140px);
-  height: clamp(100px, 15vw, 140px);
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  height: auto;
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
@@ -978,6 +1068,8 @@
 .update-text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .update-text h4 a {
@@ -996,6 +1088,15 @@
   line-height: 1.5;
 }
 
+.update-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .read-more {
   display: inline-flex;
   align-items: center;
@@ -1003,6 +1104,8 @@
   text-decoration: none;
   font-weight: 600;
   font-size: clamp(0.9rem, 1.2vw, 0.95rem);
+  margin-top: auto;
+  align-self: flex-end;
 }
 
 /* ===============================
@@ -1020,14 +1123,9 @@
     gap: 2rem;
     max-width: 600px;
   }
-  
+
   .update-content {
     gap: 1.5rem;
-  }
-  
-  .update-img {
-    width: 140px;
-    height: 140px;
   }
 }
 
@@ -1036,7 +1134,7 @@
   .pulse-section {
     padding: 3rem 4%;
   }
-  
+
   .pulse-newsletter h3 {
     font-size: 1.3rem;
   }
@@ -1047,8 +1145,8 @@
   .pulse-section {
     padding: 2.5rem 3%;
   }
-  
-  .pulse-newsletter, 
+
+  .pulse-newsletter,
   .pulse-update {
     padding: 1.5rem;
   }
@@ -1062,20 +1160,10 @@
     padding: 1rem;
   }
 
-  .update-content {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .update-img {
-    width: 100%;
-    height: 180px;
-  }
-
   .update-text h4 a {
     font-size: 1.15rem;
   }
-  
+
   .update-text p {
     font-size: 0.95rem;
   }
@@ -1086,22 +1174,18 @@
   .pulse-section {
     padding: 2rem 3%;
   }
-  
-  .pulse-newsletter, 
+
+  .pulse-newsletter,
   .pulse-update {
     padding: 1.25rem;
   }
-  
+
   .pulse-newsletter h3 {
     font-size: 1.2rem;
   }
-  
+
   .pulse-newsletter p {
     font-size: 0.95rem;
-  }
-  
-  .update-img {
-    height: 160px;
   }
 }
 
@@ -1110,33 +1194,29 @@
   .pulse-section {
     padding: 1.5rem 2%;
   }
-  
-  .pulse-newsletter, 
+
+  .pulse-newsletter,
   .pulse-update {
     padding: 1rem;
   }
-  
+
   .pulse-newsletter h3 {
     font-size: 1.15rem;
   }
-  
+
   .pulse-form input {
     padding: 0.75rem;
     font-size: 0.95rem;
   }
-  
+
   .pulse-form button {
     padding: 0.75rem;
   }
-  
-  .update-img {
-    height: 140px;
-  }
-  
+
   .update-text h4 a {
     font-size: 1.1rem;
   }
-  
+
   .update-text p {
     font-size: 0.9rem;
   }
@@ -1251,7 +1331,7 @@
   .ecosystem-ring {
     padding: 2.5rem 0.75rem;
   }
-  
+
   .ring-quote {
     font-size: 1.1rem;
     padding: 0 0.5rem;
@@ -1270,11 +1350,11 @@
   .ecosystem-ring {
     padding: 2rem 0.5rem;
   }
-  
+
   .ring-quote {
     font-size: 1rem;
   }
-  
+
   .ring-logos a {
     flex: 0 0 calc(50% - 0.5rem);
     width: 110px;
@@ -1307,7 +1387,8 @@
 
 .impact-static {
   display: flex;
-  flex-direction: column;   /* STACK */
+  flex-direction: column;
+  /* STACK */
   align-items: center;
   gap: 32px;
   max-width: 1400px;
@@ -1360,16 +1441,18 @@
 
 @media (min-width: 1024px) {
   .impact-static {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* ONE LINE */
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 40px;
-    align-items: stretch;
   }
 
   .impact-card {
-    max-width: none;
+    max-width: 300px;
     width: 100%;
     height: 420px;
+    flex: 0 1 300px;
   }
 }
 
@@ -1392,7 +1475,7 @@
     align-items: center;
     gap: 32px;
   }
-  
+
   .impact-card {
     max-width: 420px;
     height: 360px;
@@ -1405,7 +1488,7 @@
     height: 320px;
     max-width: 380px;
   }
-  
+
   .redesigned-stories h2 {
     font-size: 2rem;
     margin-bottom: 3rem;
@@ -1425,13 +1508,13 @@
   .redesigned-stories {
     padding: 2.5rem 0;
   }
-  
+
   .redesigned-stories h2 {
     font-size: 1.75rem;
     margin-bottom: 2rem;
     padding: 0 15px;
   }
-  
+
   .impact-card {
     height: 280px;
     border-radius: 18px;
@@ -1448,12 +1531,12 @@
   .redesigned-stories h2 {
     font-size: 1.5rem;
   }
-  
+
   .impact-card {
     height: 250px;
     border-radius: 16px;
   }
-  
+
   .impact-overlay {
     font-size: 0.8rem;
     padding: 6px 14px;
@@ -1524,7 +1607,7 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: 0 5px 15px rgba(0,0,0,.08);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
 }
 
 /* Blurred background image (fills circle) */
@@ -1540,16 +1623,15 @@
   opacity: 0.9;
 }
 
-/* Foreground image (fully visible) */
+/* Foreground image (fills circle) */
 .tool-card .img-fg,
 .expert-card .img-fg {
   position: relative;
   z-index: 2;
-  max-width: 70%;
-  max-height: 70%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 /* ==============================================
@@ -1569,6 +1651,14 @@
   color: var(--color-accent-2);
 }
 
+.section-placeholder {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted, #888);
+  font-size: 0.95rem;
+  opacity: 0.7;
+}
+
 /* ==============================================
    RESPONSIVE BREAKPOINTS - TOOLBOX
    ============================================== */
@@ -1586,7 +1676,7 @@
   .expert-tool-wrapper {
     flex-direction: column;
   }
-  
+
   .tools-orbit,
   .experts-orbit {
     width: 100%;
@@ -1598,17 +1688,17 @@
   .toolbox {
     padding: 2.5rem 1rem;
   }
-  
+
   .tools-orbit,
   .experts-orbit {
     padding: 1.5rem 1rem;
     border-radius: 20px;
   }
-  
+
   .orbit-header {
     margin-bottom: 1.5rem;
   }
-  
+
   .tools-orbit h3,
   .experts-orbit h3 {
     font-size: 1.5rem;
@@ -1625,7 +1715,7 @@
     max-width: 75%;
     max-height: 75%;
   }
-  
+
   .static-grid {
     gap: 1rem;
   }
@@ -1636,31 +1726,31 @@
   .toolbox {
     padding: 2rem 0.75rem;
   }
-  
+
   .tools-orbit,
   .experts-orbit {
     padding: 1.25rem 0.75rem;
   }
-  
+
   .tools-orbit h3,
   .experts-orbit h3 {
     font-size: 1.3rem;
   }
-  
+
   .tool-card,
   .expert-card {
     width: 55px;
     height: 55px;
   }
-  
+
   .tool-text {
     font-size: 0.6rem;
   }
-  
+
   .expert-initial {
     font-size: 0.9rem;
   }
-  
+
   .static-grid {
     gap: 0.75rem;
   }

@@ -184,3 +184,14 @@ For issues or feature requests, open a GitHub issue.
 
 ### 🌿 Oasis Theme – Simplicity Meets Performance
 ```
+
+## Editing CSS
+
+The site loads one bundled stylesheet, `assets/built/oasis.min.css`, built from
+the files in `assets/css/`. **After editing any file in `assets/css/`, run:**
+
+```bash
+npm run build
+```
+
+(No dependencies needed, just Node.) Include `assets/built/` when zipping/uploading the theme.
