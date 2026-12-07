@@ -1,0 +1,30 @@
+/* =============================================================
+   PROPORTIONAL SCALING
+   Appended last by build-css.js and NOT transformed by it.
+
+   build-css.js converts every px size in the theme to rem, so the
+   whole design scales with the root font-size set here:
+
+     Phones   (< 768px)    1rem = 16px at a 390px-wide screen
+     Tablets  (768-1199px) 1rem = 16px (unchanged)
+     Desktops (>= 1200px)  1rem = 16px at a 1440px-wide screen
+
+   Result: every phone shows the same layout (just smaller/larger),
+   and every laptop/desktop shows the same layout.
+   Keep the numbers in sync with PHONE_* / DESKTOP_* in build-css.js.
+   ============================================================= */
+
+@media (max-width: 767px) {
+  html {
+    /* 16px at 390px wide; capped so small tablets / landscape phones
+       in this range don't get oversized text */
+    font-size: min(calc(100vw / 390 * 16), 20px) !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  html {
+    /* 16px at 1440px wide: 14.2px at 1280, 21.3px at 1920, 28.4px at 2560 */
+    font-size: calc(100vw / 1440 * 16) !important;
+  }
+}

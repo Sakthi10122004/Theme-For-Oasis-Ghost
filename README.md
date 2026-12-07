@@ -195,3 +195,19 @@ npm run build
 ```
 
 (No dependencies needed, just Node.) Include `assets/built/` when zipping/uploading the theme.
+
+### Responsive scaling
+
+The build makes every screen of the same kind show the same layout:
+
+| Screen | Width | Behaviour |
+|---|---|---|
+| Phones | < 768px | Designed at **390px**, scaled to the screen |
+| Tablets | 768–1199px | Unchanged (normal breakpoints) |
+| Laptops / desktops | ≥ 1200px | Designed at **1440px**, scaled to the screen |
+
+Keep writing CSS in `px` with normal media queries, and check your design at
+390px and 1440px wide. The build converts sizes to `rem` and rewrites any
+breakpoint inside the phone or desktop range so it behaves as it does at
+390px / 1440px. The scaling rules live in `assets/css/scale.css` and
+`build-css.js`. Avoid inline `px` sizes in templates (they won't scale).
